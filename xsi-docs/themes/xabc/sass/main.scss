@@ -1,0 +1,80 @@
+/*!
+ * Bootstrap v5.0.0-beta3 (https://getbootstrap.com/)
+ * Copyright 2011-2021 The Bootstrap Authors
+ * Copyright 2011-2021 Twitter, Inc.
+ * Licensed under MIT (https://github.com/twbs/bootstrap/blob/main/LICENSE)
+ */
+
+// Bootstrap configuration. The theme's variables come first so they win
+// over Bootstrap's defaults.
+@import "bootstrap/scss/functions";
+@import "common/variables";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/utilities";
+
+// Only the parts of Bootstrap the sites use. Forms, dropdowns, modals,
+// carousels and the other interactive components are not included.
+@import "bootstrap/scss/root";
+@import "bootstrap/scss/reboot";
+@import "bootstrap/scss/type";
+@import "bootstrap/scss/containers";
+@import "bootstrap/scss/grid";
+@import "bootstrap/scss/tables";
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/transitions";
+@import "bootstrap/scss/nav";
+@import "bootstrap/scss/navbar";
+@import "bootstrap/scss/card";
+@import "bootstrap/scss/badge";
+@import "bootstrap/scss/helpers/ratio";
+@import "bootstrap/scss/helpers/position";
+@import "bootstrap/scss/helpers/visually-hidden";
+@import "bootstrap/scss/helpers/stretched-link";
+
+// Utility classes: only the groups in use. To use another group
+// (for example "width" for .w-100), add its name here.
+$utilities: map-get-multiple(
+  $utilities,
+  (
+    "align",
+    "display",
+    "shadow",
+    "position",
+    "border",
+    "flex-wrap",
+    "justify-content",
+    "order",
+    "margin-y",
+    "margin-top",
+    "margin-end",
+    "margin-bottom",
+    "margin-start",
+    "negative-margin-top",
+    "padding-x",
+    "padding-y",
+    "padding-bottom",
+    "text-align",
+    "color",
+    "background-color",
+    "rounded",
+    "visibility"
+  )
+);
+@import "bootstrap/scss/utilities/api";
+
+// Theme styles
+@import "common/global";
+@import "common/dark";
+@import "components/code";
+@import "components/buttons";
+@import "components/blockquote";
+@import "components/footnote";
+@import "components/images";
+@import "components/tables";
+@import "layouts/footer";
+@import "layouts/header";
+@import "layouts/pages";
+@import "layouts/posts";
+@import "layouts/sidebar";
+@import "custom";

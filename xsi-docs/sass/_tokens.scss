@@ -1,0 +1,57 @@
+:root {
+  --xai-font-sans: 'Inter', 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --xai-font-mono: 'JetBrains Mono', 'SFMono-Regular', 'Menlo', monospace;
+
+  --xai-bg: #ffffff;
+  --xai-surface: #ffffff;
+  --xai-surface-elevated: #fff9f6;
+  --xai-surface-muted: #f5f2ef;
+  --xai-border: rgba(15, 23, 42, 0.08);
+  --xai-border-strong: rgba(15, 23, 42, 0.12);
+  --xai-shadow-soft: 0 24px 60px rgba(15, 23, 42, 0.05);
+  --xai-shadow-strong: 0 32px 70px rgba(229, 82, 53, 0.12);
+
+  --xai-text: #141416;
+  --xai-text-muted: #5f5f63;
+  --xai-text-soft: #8c8d92;
+  --xai-text-inverse: #ffffff;
+
+  --xai-accent: #{$primary};
+  --xai-accent-dark: #c44129;
+  --xai-accent-soft: rgba(229, 82, 53, 0.08);
+  --xai-accent-surface: #fff3ed;
+
+  --xai-success: #0f9d58;
+  --xai-success-soft: rgba(15, 157, 88, 0.12);
+  --xai-success-border: rgba(15, 157, 88, 0.35);
+
+  --xai-radius-sm: 8px;
+  --xai-radius-md: 12px;
+  --xai-radius-lg: 16px;
+}
+
+body.dark {
+  --xai-bg: #050506;
+  --xai-surface: #111214;
+  --xai-surface-elevated: #16181c;
+  --xai-surface-muted: #1e2024;
+  --xai-border: rgba(255, 255, 255, 0.08);
+  --xai-border-strong: rgba(255, 255, 255, 0.16);
+  --xai-shadow-soft: 0 24px 60px rgba(0, 0, 0, 0.55);
+  --xai-shadow-strong: 0 32px 70px rgba(0, 0, 0, 0.65);
+
+  --xai-text: #f5f5f7;
+  --xai-text-muted: #b5b6bb;
+  --xai-text-soft: #8d9099;
+  --xai-text-inverse: #{$button-text-dark};
+
+  --xai-accent-surface: rgba(229, 82, 53, 0.12);
+  --xai-success: #34d399;
+  --xai-success-soft: rgba(52, 211, 153, 0.2);
+  --xai-success-border: rgba(52, 211, 153, 0.45);
+}
+
+body.dark:not(.about-minimal) {
+  --xai-accent: #{$link-color-dark};
+  --xai-accent-dark: #{tint-color($link-color-dark, $btn-hover-bg-tint-amount)};
+}

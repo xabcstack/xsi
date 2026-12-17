@@ -1,0 +1,739 @@
+.stats-dashboard {
+  --stats-plot-height: 208px;
+  --stats-draw: 1.3s;
+  max-width: 1240px;
+  padding-top: 2rem;
+  padding-bottom: 1.25rem;
+  color: var(--xai-text);
+}
+
+.stats-dashboard [hidden] {
+  display: none !important;
+}
+
+.stats-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--xai-border);
+}
+
+.stats-heading {
+  min-width: 0;
+}
+
+.stats-heading h1 {
+  margin: 0;
+  color: var(--xai-text);
+  font-size: clamp(1.65rem, 2.7vw, 2.15rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+}
+
+.stats-heading p {
+  margin: 0.35rem 0 0;
+  color: var(--xai-text-muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.stats-summary,
+.stats-periods {
+  display: grid;
+  margin: 0;
+}
+
+.stats-summary {
+  grid-template-columns: repeat(3, minmax(5.25rem, 1fr));
+  min-width: min(100%, 24rem);
+}
+
+.stats-summary > div,
+.stats-periods > div {
+  min-width: 0;
+  border-left: 1px solid var(--xai-border);
+}
+
+.stats-summary > div {
+  padding: 0.1rem 1rem;
+}
+
+.stats-summary dt,
+.stats-periods dt {
+  color: var(--xai-text-soft);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.stats-summary dt {
+  font-size: 0.75rem;
+}
+
+.stats-summary dd,
+.stats-periods dd {
+  margin: 0;
+  color: var(--xai-text);
+  font-weight: 700;
+}
+
+.stats-summary dd {
+  margin-top: 0.25rem;
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.stats-state {
+  display: flex;
+  min-height: 16rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  color: var(--xai-text-muted);
+  text-align: center;
+}
+
+.stats-state[data-state="error"] {
+  flex-wrap: wrap;
+  color: var(--xai-text);
+}
+
+// While loading, the notice is only read out: the panels are already on the
+// page, and a spinner shows in the chart if the data is slow to arrive.
+.stats-state[data-state="loading"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.stats-retry {
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--xai-border-strong);
+  border-radius: var(--xai-radius-sm);
+  background: var(--xai-surface);
+  color: var(--xai-text);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.stats-retry:hover {
+  border-color: var(--xai-accent);
+  color: var(--xai-accent);
+}
+
+.stats-retry:focus-visible,
+.stats-ranking-name:focus-visible {
+  outline: 2px solid var(--xai-accent);
+  outline-offset: 3px;
+}
+
+.stats-panel {
+  overflow: hidden;
+  border: 1px solid var(--xai-border);
+  border-radius: var(--xai-radius-md);
+  background: var(--xai-surface);
+}
+
+.stats-trend {
+  margin-top: 1rem;
+  padding: 1rem 1.1rem 0.85rem;
+}
+
+.stats-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.stats-panel-header h2 {
+  margin: 0;
+  color: var(--xai-text);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.stats-panel-header p {
+  min-height: 1.35em;
+  margin: 0.25rem 0 0;
+  color: var(--xai-text-soft);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+.stats-periods {
+  grid-template-columns: repeat(3, minmax(4.2rem, 1fr));
+}
+
+.stats-periods > div {
+  padding: 0 0.75rem;
+  text-align: right;
+}
+
+.stats-periods dt {
+  font-size: 0.68rem;
+}
+
+.stats-periods dd {
+  margin-top: 0.2rem;
+  font-size: 0.95rem;
+}
+
+// Holds the room the chart takes from the start, so nothing below it moves
+// when the statistics arrive.
+.stats-trend-body {
+  position: relative;
+  min-height: calc(var(--stats-plot-height) + 1.35rem);
+  margin-top: 1.15rem;
+}
+
+.stats-trend-body .stats-panel-empty {
+  min-height: inherit;
+}
+
+.stats-dashboard[aria-busy="true"] .stats-trend-body::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1rem;
+  height: 1rem;
+  margin: -0.5rem 0 0 -0.5rem;
+  border: 2px solid var(--xai-border-strong);
+  border-top-color: var(--xai-accent);
+  border-radius: 50%;
+  content: "";
+}
+
+// Value axis on the left, the plot beside it and the dates under the plot.
+.stats-trend-chart {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: var(--stats-plot-height) 1.35rem;
+  column-gap: 0.6rem;
+}
+
+.stats-trend-scale,
+.stats-trend-axis {
+  color: var(--xai-text-soft);
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+}
+
+// Ticks and gridlines are spread evenly, so both line up without measuring.
+.stats-trend-scale,
+.stats-trend-grid {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: space-between;
+}
+
+.stats-trend-scale span {
+  height: 0;
+  line-height: 0;
+  text-align: right;
+}
+
+.stats-trend-plot {
+  position: relative;
+  min-width: 0;
+  color: var(--xai-accent);
+  cursor: crosshair;
+  outline: none;
+  touch-action: pan-y;
+}
+
+.stats-trend-plot:focus-visible {
+  outline: 2px solid var(--xai-accent);
+  outline-offset: 6px;
+  border-radius: 2px;
+}
+
+.stats-trend-grid,
+.stats-trend-reveal,
+.stats-trend-cursor {
+  position: absolute;
+  inset: 0;
+}
+
+.stats-trend-grid i {
+  height: 0;
+  border-top: 1px solid var(--xai-border);
+}
+
+.stats-trend-grid i:first-child {
+  border-top-color: var(--xai-border-strong);
+}
+
+.stats-trend-reveal svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.stats-trend-area {
+  fill: url("#stats-trend-fill");
+}
+
+.stats-trend-line {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+}
+
+.stats-trend-open {
+  stroke-dasharray: 1 5;
+}
+
+.stats-trend-dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px var(--xai-surface);
+}
+
+.stats-trend-end::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  content: "";
+  opacity: 0;
+}
+
+.stats-trend-cursor {
+  pointer-events: none;
+}
+
+.stats-trend-rule {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--x);
+  width: 1px;
+  margin-left: -0.5px;
+  background: var(--xai-border-strong);
+}
+
+.stats-trend-cursor .stats-trend-dot {
+  top: var(--y);
+  left: var(--x);
+}
+
+.stats-trend-tip {
+  position: absolute;
+  top: var(--y);
+  left: var(--x);
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--xai-border-strong);
+  border-radius: var(--xai-radius-sm);
+  background: var(--xai-surface);
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(0.75rem, -50%);
+}
+
+.stats-trend-cursor[data-side="left"] .stats-trend-tip {
+  transform: translate(calc(-100% - 0.75rem), -50%);
+}
+
+.stats-trend-tip strong {
+  color: var(--xai-text);
+  font-size: 0.88rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.stats-trend-tip span {
+  color: var(--xai-text-soft);
+  font-size: 0.68rem;
+}
+
+.stats-trend-axis {
+  position: relative;
+  grid-column: 2;
+}
+
+.stats-trend-axis span {
+  position: absolute;
+  bottom: 0;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.stats-trend-axis span[data-edge="end"] {
+  transform: translateX(-100%);
+}
+
+.stats-rankings {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(18rem, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.stats-pages,
+.stats-referers {
+  padding: 1rem 1.1rem 0.7rem;
+}
+
+.stats-panel-limit {
+  flex: 0 0 auto;
+  color: var(--xai-text-soft);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.stats-ranking {
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats-dashboard[aria-busy="true"] .stats-ranking {
+  min-height: 36.15rem;
+}
+
+.stats-ranking-item {
+  display: grid;
+  grid-template-columns: 1.8rem minmax(0, 1fr) max-content 3.2rem;
+  align-items: center;
+  gap: 0.65rem;
+  min-height: 3.35rem;
+  border-top: 1px solid var(--xai-border);
+}
+
+.stats-ranking-number {
+  color: var(--xai-text-soft);
+  font-size: 0.68rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.stats-ranking-main {
+  min-width: 0;
+}
+
+.stats-ranking-name {
+  display: block;
+  overflow: hidden;
+  color: var(--xai-text);
+  font-size: 0.78rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.stats-ranking-name:hover {
+  color: var(--xai-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.stats-ranking-track {
+  display: block;
+  height: 3px;
+  margin-top: 0.4rem;
+  border-radius: 99px;
+}
+
+.stats-ranking-fill {
+  display: block;
+  min-width: 2px;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--xai-accent);
+  transform-origin: left center;
+}
+
+.stats-ranking-value,
+.stats-ranking-percent {
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.stats-ranking-value {
+  color: var(--xai-text);
+  font-weight: 650;
+}
+
+.stats-ranking-percent {
+  color: var(--xai-text-soft);
+}
+
+.stats-ranking-rest {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content 3.2rem;
+  gap: 0.65rem;
+  align-items: center;
+  min-height: 2.65rem;
+  border-top: 1px dashed var(--xai-border-strong);
+  color: var(--xai-text-soft);
+  font-size: 0.72rem;
+}
+
+.stats-ranking-rest strong {
+  color: var(--xai-text-muted);
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
+}
+
+.stats-ranking-rest > :last-child {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.stats-panel-empty {
+  display: flex;
+  min-height: 8rem;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  color: var(--xai-text-soft);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+body.dark .stats-trend-tip {
+  background: var(--xai-surface-elevated);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+@media (max-width: 991.98px) {
+  .stats-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .stats-summary {
+    width: 100%;
+  }
+
+  .stats-summary > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .stats-rankings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575.98px) {
+  .stats-dashboard {
+    padding-top: 1.25rem;
+  }
+
+  .stats-header {
+    padding-bottom: 0.85rem;
+  }
+
+  .stats-heading h1 {
+    font-size: 1.55rem;
+  }
+
+  .stats-heading p {
+    font-size: 0.8rem;
+  }
+
+  .stats-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-width: 0;
+  }
+
+  .stats-summary > div {
+    padding: 0 0.7rem;
+  }
+
+  .stats-summary dd {
+    font-size: 1.15rem;
+  }
+
+  .stats-trend,
+  .stats-pages,
+  .stats-referers {
+    padding-right: 0.8rem;
+    padding-left: 0.8rem;
+  }
+
+  .stats-trend .stats-panel-header {
+    flex-direction: column;
+  }
+
+  .stats-periods {
+    width: 100%;
+  }
+
+  .stats-periods > div:first-child {
+    padding-left: 0;
+    border-left: 0;
+    text-align: left;
+  }
+
+  .stats-dashboard {
+    --stats-plot-height: 160px;
+  }
+
+  // Five dates do not fit under a narrow plot: keep every other one.
+  .stats-trend-axis span:nth-last-child(even) {
+    display: none;
+  }
+
+  .stats-ranking-item {
+    grid-template-columns: 1.55rem minmax(0, 1fr) max-content 2.85rem;
+    gap: 0.45rem;
+  }
+
+  .stats-ranking-rest {
+    grid-template-columns: minmax(0, 1fr) max-content 2.85rem;
+    gap: 0.45rem;
+  }
+}
+
+// The entrance. Without it everything above is simply there, which is also
+// what a reader who asked for less motion gets.
+@media (prefers-reduced-motion: no-preference) {
+  .stats-dashboard[aria-busy="true"] .stats-trend-body::before {
+    opacity: 0;
+    animation:
+      stats-spin 0.7s linear infinite,
+      stats-appear 0.2s 0.6s forwards;
+  }
+
+  // The line is uncovered from the left, which draws it day by day.
+  .stats-trend-reveal {
+    clip-path: inset(-12px 100% -12px -12px);
+  }
+
+  .stats-trend-end,
+  .stats-trend-scale span,
+  .stats-trend-axis span {
+    opacity: 0;
+  }
+
+  .stats-dashboard.is-ready {
+    .stats-summary dd,
+    .stats-periods dd {
+      animation: stats-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    }
+
+    .stats-trend-reveal {
+      animation: stats-reveal var(--stats-draw) cubic-bezier(0.5, 0, 0.2, 1) forwards;
+    }
+
+    .stats-trend-scale span,
+    .stats-trend-axis span {
+      animation: stats-appear 0.5s 0.1s forwards;
+    }
+
+    .stats-trend-end {
+      animation: stats-pop 0.3s calc(var(--stats-draw) - 0.12s) cubic-bezier(0.3, 1.4, 0.5, 1) forwards;
+    }
+
+    .stats-trend-end::after {
+      animation: stats-halo 1.5s calc(var(--stats-draw) + 0.1s) ease-out 2;
+    }
+
+    .stats-ranking-item {
+      animation: stats-rise 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(0.1s + var(--i, 0) * 0.03s);
+    }
+
+    .stats-ranking-fill {
+      animation: stats-grow 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      animation-delay: calc(0.25s + var(--i, 0) * 0.03s);
+    }
+
+    .stats-ranking-rest {
+      animation: stats-appear 0.5s 0.45s both;
+    }
+  }
+}
+
+@keyframes stats-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes stats-appear {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes stats-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes stats-reveal {
+  to {
+    clip-path: inset(-12px -12px -12px -12px);
+  }
+}
+
+@keyframes stats-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes stats-halo {
+  from {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: scale(3.4);
+  }
+}
+
+@keyframes stats-grow {
+  from {
+    transform: scaleX(0);
+  }
+}

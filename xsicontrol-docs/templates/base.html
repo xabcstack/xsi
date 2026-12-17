@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="{% if lang == config.default_language %}{{ config.extra.language_code | default(value=lang) }}{% else %}{{ lang }}{% endif %}">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="x-ua-compatible" content="ie=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+{% include "partials/theme-boot.html" %}
+{% include "partials/stylesheet.html" %}
+{% if config.generate_feeds and lang == config.default_language %}
+<link rel="alternate" type="application/atom+xml" title="{{ config.title }} Atom feed" href="{{ get_url(path="atom.xml", lang=lang, trailing_slash=false) | safe }}">
+{% endif %}
+
+{% block seo %}
+  {% if config.extra.title_separator %}
+    {% set title_separator = " " ~ config.extra.title_separator ~ " " %}
+  {% else %}
+    {% set title_separator = " | " %}
+  {% endif %}
+
+  {% set seo_title = config.title | default(value="") %}
+  {% set seo_title_addition = "" %}
+  {% set seo_description = config.description | default(value="") %}
+  {% set seo_type = "website" %}
+  {% set seo_current_path = current_path | default(value="/404.html") %}
+  {% set seo_home_path = "/" %}
+  {% set seo_blog_prefix = "/blog/" %}
+  {% if lang != config.default_language %}
+    {% set seo_home_path = "/" ~ lang ~ "/" %}
+    {% set seo_blog_prefix = "/" ~ lang ~ "/blog/" %}
+  {% endif %}
+  {% set seo_is_home = seo_current_path == seo_home_path %}
+  {% set seo_is_404 = seo_current_path == "/404.html" %}
+  {% set seo_is_page = false %}
+  {% set seo_page_section = "" %}
+  {% set seo_created_time = "" %}
+  {% set seo_updated_time = "" %}
+  {% set seo_images = [] %}
+  {% set seo_translations = [] %}
+  {% if page %}
+    {% set seo_translations = page.translations %}
+  {% elif section %}
+    {% set seo_translations = section.translations %}
+  {% endif %}
+
+  {% if seo_is_404 %}
+    {% set seo_title = "404 Page not found" %}
+    {% if config.title %}
+      {% set seo_title_addition = title_separator ~ config.title %}
+    {% endif %}
+    {% set seo_translations = [] %}
+  {% elif seo_is_home %}
+    {% if section.extra.title_addition %}
+      {% set seo_title_addition = title_separator ~ section.extra.title_addition %}
+    {% elif config.extra.title_addition and seo_title %}
+      {% set seo_title_addition = title_separator ~ config.extra.title_addition %}
+    {% elif config.extra.title_addition %}
+      {% set seo_title_addition = config.extra.title_addition %}
+    {% endif %}
+  {% elif page %}
+    {% set seo_is_page = true %}
+    {% if page.title %}{% set seo_title = page.title %}{% endif %}
+    {% if page.description %}{% set seo_description = page.description %}{% endif %}
+    {% set seo_created_time = page.date | default(value="") %}
+    {% set seo_updated_time = page.updated or seo_created_time %}
+    {% if config.title %}
+      {% set seo_title_addition = title_separator ~ config.title %}
+    {% endif %}
+    {% if seo_current_path is starting_with(pat=seo_blog_prefix) %}
+      {% set seo_type = "article" %}
+      {% set seo_page_section = config.extra.schema.section | default(value="blog") %}
+    {% endif %}
+    {% set source_images = page.extra.images | default(value=[]) %}
+    {% if source_images | length == 0 and page.extra.image %}
+      {% set source_images = [page.extra.image] %}
+    {% endif %}
+    {% for image in source_images %}
+      {% set image_url = image %}
+      {% if not image is starting_with(pat="http://") and not image is starting_with(pat="https://") and not image is starting_with(pat="//") %}
+        {% set image_url = get_url(path=image) %}
+      {% endif %}
+      {% if image | lower | split(pat=".") | last == "svg" and config.extra.open.image %}
+        {% set image_url = get_url(path=config.extra.open.image) %}
+      {% endif %}
+      {% set_global seo_images = [...seo_images, image_url] %}
+    {% endfor %}
+  {% elif section %}
+    {% if section.title %}{% set seo_title = section.title %}{% endif %}
+    {% if section.description %}{% set seo_description = section.description %}{% endif %}
+    {% if config.title %}
+      {% set seo_title_addition = title_separator ~ config.title %}
+    {% endif %}
+  {% endif %}
+
+  {% include "partials/seo.html" %}
+{% endblock seo %}
+
+{% include "partials/favicons.html" %}
+{% block math %}{% include "partials/math.html" %}{% endblock math %}
+</head>
+{% block body %}{% set page_class="home" %}{% endblock body %}
+<body class="{{ page_class }}" data-stats-track-url="{{ config.extra.services.stats_track_url | safe }}">
+  {% include "partials/theme-boot-body.html" %}
+  {% block header %}
+    {% set current_section = "/" %}{% include "partials/header.html" %}
+  {% endblock header %}
+
+  {% block content %}{% endblock content %}
+
+  {% block footer %}
+    {% include "partials/footer.html" %}
+  {% endblock footer %}
+
+  {% include "partials/javascript.html" %}
+{% if page_class == "model-detail-page" or (page and page.content is containing(pat="<pre")) or (section and section.content is containing(pat="<pre")) %}
+<script src="{{ get_url(path="js/copy.js", trailing_slash=false, cachebust=true) | safe }}" defer></script>
+{% endif %}
+</body>
+</html>

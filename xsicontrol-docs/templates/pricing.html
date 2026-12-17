@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block seo %}
+  {{ super() }}
+{% endblock seo %}
+
+{% block content %}
+<h1 class="visually-hidden">{{ section.title }}</h1>
+{% set plans = section.extra.plans | default(value=[]) %}
+{% set benefits = section.extra.benefits | default(value=[]) %}
+
+{% if benefits %}
+<section class="pricing-benefits pricing-benefits--top">
+  <div class="benefits-grid">
+    {% for item in benefits %}
+      {% if lang == "zh" %}
+        {% set benefit_title = item.title | default(value=item.title_zh | default(value=item.title_en)) %}
+        {% set benefit_desc = item.desc | default(value=item.desc_zh | default(value=item.desc_en)) %}
+      {% else %}
+        {% set benefit_title = item.title | default(value=item.title_en | default(value=item.title_zh)) %}
+        {% set benefit_desc = item.desc | default(value=item.desc_en | default(value=item.desc_zh)) %}
+      {% endif %}
+      <div class="benefit-card">
+        <h4>{{ benefit_title | safe }}</h4>
+        <p>{{ benefit_desc | safe }}</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="pricing-section">
+  <div class="pricing-grid">
+    {% for plan in plans %}
+      {% set has_badge = plan.badge is defined and plan.badge | trim != "" %}
+      <article class="pricing-card {% if has_badge %}is-highlight{% endif %}">
+        {% if has_badge %}
+          <span class="plan-badge">{{ plan.badge }}</span>
+        {% endif %}
+        <div class="plan-type">
+          {% if plan.type == "cloud" %}
+            <span>{% if lang == "zh" %}云服务{% else %}Cloud{% endif %}</span>
+          {% else %}
+            <span>{% if lang == "zh" %}私有部署{% else %}On-Premise{% endif %}</span>
+          {% endif %}
+        </div>
+        {% if lang == "zh" %}
+          {% set plan_name = plan.name | default(value=plan.name_zh | default(value=plan.name_en)) %}
+          {% set plan_subtitle = plan.subtitle | default(value=plan.subtitle_zh | default(value=plan.subtitle_en)) %}
+          {% set plan_currency = plan.currency | default(value=plan.currency_zh | default(value=plan.currency_en)) %}
+          {% set plan_price = plan.price | default(value=plan.price_zh | default(value=plan.price_en)) %}
+          {% set plan_period = plan.period | default(value=plan.period_zh | default(value=plan.period_en)) %}
+          {% set plan_cta = plan.cta_label | default(value=plan.cta | default(value=plan.cta_zh | default(value=plan.cta_en))) %}
+        {% else %}
+          {% set plan_name = plan.name | default(value=plan.name_en | default(value=plan.name_zh)) %}
+          {% set plan_subtitle = plan.subtitle | default(value=plan.subtitle_en | default(value=plan.subtitle_zh)) %}
+          {% set plan_currency = plan.currency | default(value=plan.currency_en | default(value=plan.currency_zh)) %}
+          {% set plan_price = plan.price | default(value=plan.price_en | default(value=plan.price_zh)) %}
+          {% set plan_period = plan.period | default(value=plan.period_en | default(value=plan.period_zh)) %}
+          {% set plan_cta = plan.cta_label | default(value=plan.cta | default(value=plan.cta_en | default(value=plan.cta_zh))) %}
+        {% endif %}
+        <h3>{{ plan_name | safe }}</h3>
+        {% if plan_subtitle %}
+          <p class="plan-subtitle">{{ plan_subtitle | safe }}</p>
+        {% endif %}
+        <div class="price-display">
+          {% if plan_currency %}
+            <span class="price-currency">{{ plan_currency }}</span>
+          {% endif %}
+          <span class="price-amount">{{ plan_price }}</span>
+          {% if plan_period %}
+            <span class="price-period">/{{ plan_period }}</span>
+          {% endif %}
+        </div>
+        {% set features = plan.features | default(value=[]) %}
+        {% if features %}
+        <ul class="feature-list">
+          {% for feature in features %}
+            {% if feature.text is defined %}
+              {% set feature_text = feature.text %}
+            {% elif feature.zh is defined or feature.en is defined %}
+              {% if lang == "zh" %}
+                {% set feature_text = feature.zh | default(value=feature.en) %}
+              {% else %}
+                {% set feature_text = feature.en | default(value=feature.zh) %}
+              {% endif %}
+            {% else %}
+              {% set feature_text = feature %}
+            {% endif %}
+            {% if feature_text %}
+              <li>{{ feature_text | safe }}</li>
+            {% endif %}
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% set cta_label = plan_cta | default(value=plan.cta_url) %}
+        <a href="{{ plan.cta_url }}" class="plan-cta">{{ cta_label }}</a>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock content %}

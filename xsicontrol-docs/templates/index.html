@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% set router = config.extra.router %}
+{% set console = router.manage_url %}
+{% if lang != config.default_language and router.manage_url_en %}
+  {% set console = router.manage_url_en %}
+{% endif %}
+{% if section.extra.url %}
+  {% set console = section.extra.url %}
+  {% if not console is starting_with(pat="http") %}
+    {% set console = get_url(path=console) %}
+  {% endif %}
+{% endif %}
+<main class="router-home">
+  <header class="home-hero">
+    <img class="home-mark" width="122" height="94" src="/images/icon.svg" alt="" decoding="async">
+    <h1>{{ config.extra.router.product_name }}</h1>
+    <p>{{ section.extra.lead }}</p>
+    <div class="home-actions">
+      <a class="btn btn-primary px-4" href="{{ console | safe }}">{{ section.extra.url_button }}</a>
+      <a class="home-guide" href="{{ get_url(path="docs/getting-started/introduction/", lang=lang, trailing_slash=true) | safe }}">
+        {% if lang == "zh" %}阅读文档{% else %}Read docs{% endif %} <span aria-hidden="true">→</span>
+      </a>
+    </div>
+  </header>
+
+  <div class="home-features">
+    {% for feature in section.extra.list %}
+      <section>
+        <h2>
+          {% if feature.icon %}
+            <span aria-hidden="true">{{ <feature_icon.render name={feature.icon} /> }}</span>
+          {% endif %}
+          {{ feature.title }}
+        </h2>
+        <p>{{ feature.content }}</p>
+      </section>
+    {% endfor %}
+  </div>
+</main>
+<script async
+  src="{{ config.extra.services.card_embed_url | safe }}"
+  referrerpolicy="no-referrer"
+  data-feed="{{ config.extra.services.card_feed_id }}"
+  data-mode="full"
+  data-position="right"
+  data-interval="3000"></script>
+{% endblock content %}

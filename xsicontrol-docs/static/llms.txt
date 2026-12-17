@@ -1,0 +1,23 @@
+# XSI Control
+
+> XSI Control 为你托管开源网关 XSI。每个租户使用自己的模型服务商密钥（BYOK），独立配置路由、账号和额度。托管费与上游模型费用分别结算。
+>
+> XSI Control hosts the open-source XSI gateway. Each tenant brings its own provider keys (BYOK) and manages routes, accounts and quotas. Hosting and model usage are billed separately.
+
+没有上游密钥时，可使用 [XSI Router](https://xsirouter.com) 的按量计费 API。For a pay-as-you-go API that supplies provider keys, see [XSI Router](https://xsirouter.com/en/).
+
+接口怎么用，写在 API 服务自己的说明里，agent 请先读它。
+
+How to use the API is written on the API service itself; an agent should read that first.
+
+- [给 agent 的接口说明 · The note for agents](https://api.xsicontrol.com/llms.txt): 调用模型、管理账号与租户 · calling models, running accounts and tenants
+
+## 文档 · Docs
+
+- [XSI 源码 · XSI source](https://github.com/xabcstack/xsi) · [开源许可与年度授权](https://xsirouter.com/license/) · [Open Source and Annual License](https://xsirouter.com/en/license/)
+- [快速开始](https://xsicontrol.com/docs/getting-started/quick-start/) · [Quick start](https://xsicontrol.com/en/docs/getting-started/quick-start/)
+- [自备上游 Key](https://xsicontrol.com/docs/concepts/byok/) · [Bring your own keys](https://xsicontrol.com/en/docs/concepts/byok/)
+- [接入 Codex、Claude Code](https://xsicontrol.com/docs/tools/) · [Codex and Claude Code](https://xsicontrol.com/en/docs/tools/)
+- [API 参考](https://xsicontrol.com/docs/api-reference/) · [API reference](https://xsicontrol.com/en/docs/api-reference/)
+- [账号体系](https://xsicontrol.com/docs/concepts/user-hierarchy/) · [Accounts](https://xsicontrol.com/en/docs/concepts/user-hierarchy/)
+- [价格](https://xsicontrol.com/pricing/) · [Pricing](https://xsicontrol.com/en/pricing/)

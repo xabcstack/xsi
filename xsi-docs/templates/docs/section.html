@@ -1,0 +1,51 @@
+{% extends "section.html" %}
+
+{% block body %}
+  {% set page_class = "docs single" %}
+{% endblock body %}
+
+{% block header %}
+  {# This value is matched by the config.extra.menu.main~section #}
+  {% set current_section = "docs" %}
+  {% include "partials/header.html" %}
+{% endblock header %}
+
+{% block content %}
+{# Section pages share the document layout: sidebar, body, table of contents,
+   followed by the section's pages as cards. #}
+<div class="wrap container" role="document">
+  <div class="content">
+    <div class="row flex-xl-nowrap">
+      {{ <docs_sidebar current_section="docs" lang={lang} current_url={current_url} /> }}
+      {{ <docs_toc page={section} /> }}
+      <main class="docs-content col-lg-11 col-xl-9">
+        <h1>{{ section.title }}</h1>
+        {% if section.content %}
+          {{ section.content | replace(from="<table>", to='<div class="table-wrap"><table>') | replace(from="</table>", to="</table></div>") | safe }}
+        {% elif section.description %}
+          <p class="lead">{{ section.description }}</p>
+        {% endif %}
+        {% if not section.content %}
+        <div class="docs-cards">
+          {% for p in section.pages %}
+          <a class="docs-card" href="{{ p.permalink | safe }}">
+            <span class="docs-card-title">{{ p.title }}</span>
+            {% if p.description %}<span class="docs-card-text">{{ p.description }}</span>{% endif %}
+          </a>
+          {% endfor %}
+          {% for path in section.subsections %}
+          {% set sub = get_section(path=path) %}
+          {% for p in sub.pages %}
+          <a class="docs-card" href="{{ p.permalink | safe }}">
+            <span class="docs-card-title">{{ p.title }}</span>
+            {% if p.description %}<span class="docs-card-text">{{ p.description }}</span>{% endif %}
+          </a>
+          {% endfor %}
+          {% endfor %}
+        </div>
+        {% endif %}
+      </main>
+    </div>
+  </div>
+</div>
+{% endblock content %}

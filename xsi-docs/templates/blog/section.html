@@ -1,0 +1,67 @@
+{% extends "section.html" %}
+
+{% block body %}
+  {% set page_class = "blog list" %}
+{% endblock body %}
+
+{% block header %}
+  {# This value is matched by the config.extra.menu.main->section #}
+  {% set current_section = "blog" %}
+  {% include "partials/header.html" %}
+{% endblock header %}
+
+{% block content %}
+<div class="wrap" role="document">
+  <div class="content">
+    <h1 class="visually-hidden">{{ section.title }}</h1>
+    <article>
+      <!-- 网格布局容器 -->
+      <div class="blog-grid">
+        {% for page in section.pages %}
+        <div class="blog-grid-item">
+          <div class="xai-card">
+            <a href="{{ page.permalink }}" class="xai-card-link">
+              <div class="img-wrap">
+                <div class="img-container">
+                  {% set image_src = page.extra.image | default(value=config.extra.services.fallback_image) %}
+                  {% set is_local = not image_src is starting_with(pat="http://") and not image_src is starting_with(pat="https://") and not image_src is starting_with(pat="//") %}
+                  {% set image_extension = image_src | lower | split(pat=".") | last %}
+                  {% set is_raster = image_extension == "png" or image_extension == "jpg" or image_extension == "jpeg" or image_extension == "webp" %}
+                  {% set image_url = image_src %}
+                  {% set image_width = "" %}
+                  {% set image_height = "" %}
+                  {% if is_local and is_raster %}
+                    {% set processed_image = resize_image(path=image_src, width=960, height=720, op="fit", format="webp", quality=82) %}
+                    {% set image_url = processed_image.url %}
+                    {% set image_width = processed_image.width %}
+                    {% set image_height = processed_image.height %}
+                  {% elif is_local %}
+                    {% set image_metadata = get_image_metadata(path=image_src) %}
+                    {% set image_width = image_metadata.width %}
+                    {% set image_height = image_metadata.height %}
+                  {% endif %}
+                  <img class="img-main" src="{{ image_url }}" alt="{{ page.title }}" loading="{% if loop.first %}eager{% else %}lazy{% endif %}"{% if loop.first %} fetchpriority="high"{% endif %} decoding="async"{% if image_width %} width="{{ image_width }}" height="{{ image_height }}"{% endif %}>
+                </div>
+              </div>
+              <div class="content">
+                <div class="content-inner">
+                  <div class="blog-card-date">
+                    {{ page.date | date(format="%m/%d/%Y") }}
+                  </div>
+                  <div class="title">{{ page.title }}</div>
+                  {% if page.extra.lead %}
+                  <div class="desc">{{ page.extra.lead | truncate(length=100) | safe }}</div>
+                  {% elif page.description %}
+                  <div class="desc">{{ page.description | truncate(length=100) | safe }}</div>
+                  {% endif %}
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </article>
+  </div>
+</div>
+{% endblock content %}

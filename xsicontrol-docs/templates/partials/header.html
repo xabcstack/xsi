@@ -1,0 +1,74 @@
+{% set zh = lang == config.default_language %}
+{% set target_lang = "en" if zh else config.default_language %}
+{% set_global language_url = get_url(path="/", lang=target_lang, trailing_slash=true) %}
+{% set translations = page.translations if page else section?.translations | default(value=[]) %}
+{% for translation in translations %}
+  {% if translation.lang == target_lang %}{% set_global language_url = translation.permalink %}{% endif %}
+{% endfor %}
+{% set router = config.extra.router %}
+{% set home = get_section(path="_index.md", lang=lang) %}
+<header class="navbar fixed-top navbar-expand-xl navbar-light">
+  <div class="container">
+    <input class="menu-btn visually-hidden d-xl-none" type="checkbox" id="menu-btn" aria-controls="site-menu"
+           aria-label="{% if zh %}主菜单{% else %}Main menu{% endif %}">
+    <label class="menu-icon d-xl-none" for="menu-btn"><span class="navicon"></span></label>
+    <a class="navbar-brand order-1 order-xl-0 me-auto" href="{{ home.permalink | safe }}">{{ config.title }}</a>
+
+    <ul class="navbar-nav fork-me order-2 order-xl-3">
+      <li class="nav-item">
+        <a class="nav-link" href="{{ language_url | safe }}" hreflang="{{ target_lang }}" lang="{{ target_lang }}"
+           aria-label="{% if zh %}English{% else %}中文{% endif %}">{% if zh %}EN{% else %}中文{% endif %}</a>
+      </li>
+      {% for item in config.extra.menu.social %}
+        {% set target = item.router_target | default(value="") %}
+        {% set url = item.url | default(value="") %}
+        {% set label = item.name %}
+        {% if target == "manage" %}
+          {% set url = router.manage_url if zh else router.manage_url_en %}
+          {% if not zh %}{% set label = item.name_en %}{% endif %}
+        {% elif target == "admin" %}
+          {% set url = router.admin_url %}
+          {% if not zh %}{% set url = url ~ "/en/" %}{% endif %}
+          {% if not zh %}{% set label = item.name_en %}{% endif %}
+        {% elif target == "api" %}
+          {% set url = router.api_url %}
+        {% elif item.name == "V" %}
+          {% set label = "年度授权名录" if zh else "Annual License Directory" %}
+        {% endif %}
+        <li class="nav-item">
+          <a class="nav-link nav-icon-btn{% if target %} console-{{ target }}{% endif %}" href="{{ url | safe }}" aria-label="{{ label }}" title="{{ label }}">
+            {% if target == "admin" or target == "manage" %}
+              {% include "partials/console-icon.html" %}
+            {% else %}
+              {{ item.pre | safe }}
+            {% endif %}
+          </a>
+        </li>
+      {% endfor %}
+      <li class="nav-item">{% include "partials/mode-toggle-button.html" %}</li>
+    </ul>
+
+    {% set active_section = current_section %}
+    {% if current_section == "docs" and current_path is containing(pat="/docs/deployment/") %}
+      {% set active_section = "deployment" %}
+    {% endif %}
+    <nav class="collapse navbar-collapse order-4 order-xl-1" id="site-menu" aria-label="{% if zh %}站点导航{% else %}Site navigation{% endif %}">
+      <ul class="navbar-nav main-nav me-auto order-5 order-xl-2">
+        {% for item in home.extra.menu.main %}
+          {% set href = item.url %}
+          {% if href is starting_with(pat="/") %}
+            {% set href = get_url(path=href, trailing_slash=true) %}
+          {% endif %}
+          <li class="nav-item{% if active_section == item.section %} {{ active_section }} active{% endif %}">
+            <a class="nav-link" href="{{ href | safe }}"{% if active_section == item.section %} aria-current="page"{% endif %}>{{ item.name }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+      {% if config.extra.services.broadcast_feed_url %}
+        <div class="navbar-broadcast d-none d-xl-flex order-xl-2" data-broadcast-url="{{ config.extra.services.broadcast_feed_url | safe }}" hidden>
+          <a class="navbar-broadcast__value" aria-live="polite"></a>
+        </div>
+      {% endif %}
+    </nav>
+  </div>
+</header>

@@ -1,0 +1,23 @@
+# XSI Router
+
+> XSI Router 是基于开源网关 XSI 的官方在线 API 服务，按用量计费。平台提供上游密钥，应用使用 XSI Router 的 API Key。也可按 Apache-2.0 自行部署 XSI，免费商用。
+>
+> XSI Router is the official pay-as-you-go API built on the open-source XSI gateway. The platform supplies provider keys. Use your XSI Router API key to call models. You can also self-host XSI for free under Apache-2.0, including for commercial use.
+
+如需使用自己的上游密钥，可选择 [XSI Control](https://xsicontrol.com) 托管网关。For a hosted gateway with your own provider keys, see [XSI Control](https://xsicontrol.com/en/).
+
+接口怎么用，写在 API 服务自己的说明里，agent 请先读它。自行部署的 XSI 在它自己的 API 地址下有同一份：`{base_url}/llms.txt`。
+
+How to use the API is written on the API service itself; an agent should read that first. A self-hosted XSI serves the same note under its own API address: `{base_url}/llms.txt`.
+
+- [给 agent 的接口说明 · The note for agents](https://api.xsirouter.com/llms.txt): 调用模型、管理账号与租户 · calling models, running accounts and tenants
+
+## 文档 · Docs
+
+- [XSI 源码 · XSI source](https://github.com/xabcstack/xsi) · [开源许可与年度授权](https://xsirouter.com/license/) · [Open Source and Annual License](https://xsirouter.com/en/license/)
+- [快速开始](https://xsirouter.com/docs/getting-started/quick-start/) · [Quick start](https://xsirouter.com/en/docs/getting-started/quick-start/)
+- [接入 Codex、Claude Code](https://xsirouter.com/docs/tools/) · [Codex and Claude Code](https://xsirouter.com/en/docs/tools/)
+- [API 参考](https://xsirouter.com/docs/api-reference/) · [API reference](https://xsirouter.com/en/docs/api-reference/)
+- [账号体系](https://xsirouter.com/docs/concepts/user-hierarchy/) · [Accounts](https://xsirouter.com/en/docs/concepts/user-hierarchy/)
+- [部署](https://xsirouter.com/docs/deployment/) · [Deployment](https://xsirouter.com/en/docs/deployment/)
+- [模型与价格](https://xsirouter.com/models/) · [Models and prices](https://xsirouter.com/en/models/)

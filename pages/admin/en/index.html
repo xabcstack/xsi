@@ -1,0 +1,2339 @@
+<!doctype html>
+<!--
+  Copyright (C) 2026 杭州悠云软件科技有限公司 (XABC Labs)
+  SPDX-License-Identifier: Apache-2.0
+-->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title data-brand-title-template="{brand}">XSI</title>
+    <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+    <link rel="icon" type="image/png" href="/assets/icon.png" />
+    <link rel="stylesheet" href="/assets/tailwind.css?v=45c10873f6" />
+    <link rel="stylesheet" href="/assets/style.css?v=c99f82ed55" />
+    <link rel="preload" as="script" href="/en/script.js?v=c643acdc2d" />
+    <!-- Loaded on first use by loadLazyScript() in script.js. -->
+    <meta data-lazy-script="chart" data-src="/assets/chart.umd.min.js?v=bce1540809" />
+  </head>
+  <body class="min-h-screen">
+    <div id="initialLoader" role="status" aria-label="Loading page">
+      <div class="loading-spinner">
+        <svg class="spinner-icon" viewBox="0 0 50 50" aria-hidden="true">
+          <circle
+            class="spinner-circle"
+            cx="25"
+            cy="25"
+            r="20"
+            fill="none"
+            stroke-width="5"
+          ></circle>
+        </svg>
+      </div>
+    </div>
+
+    <div id="notificationContainer" aria-label="Page notifications"></div>
+
+    <div
+      id="loginPage"
+      class="min-h-screen flex items-center justify-center hidden"
+    >
+      <div class="login-card">
+        <div class="login-header">
+          <a href="https://xsirouter.com/en" data-brand-logo-link
+            ><img src="/assets/icon.svg" width="88" height="68" alt="XSI" data-brand-alt
+          /></a>
+          <div class="brand-title-row brand-title-row--login">
+            <h1 class="login-title">
+              <a href="/" class="text-inherit"
+                data-brand-name
+                >XSI</a
+              >
+            </h1>
+            <a
+              href="/"
+              class="language-switch-link"
+              title="Switch to Chinese / 切换到中文"
+              aria-label="Switch to Chinese"
+            >
+              <svg aria-hidden="true" viewBox="0 0 24 24" class="language-switch-icon">
+                <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"></path>
+                <path d="M3.6 9h16.8M3.6 15h16.8M12 3c2.1 2.3 3.1 5.3 3.1 9s-1 6.7-3.1 9M12 3C9.9 5.3 8.9 8.3 8.9 12s1 6.7 3.1 9"></path>
+              </svg>
+              <span class="language-switch-link__text">中</span>
+            </a>
+          </div>
+          <p class="text-gray-600 text-sm mt-2">𝑀𝑎𝑛𝑎𝑔𝑒𝑚𝑒𝑛𝑡 𝐶𝑜𝑛𝑠𝑜𝑙𝑒</p>
+        </div>
+
+        <form id="loginForm" class="space-y-6">
+          <div class="form-group">
+            <label class="form-label" for="loginKey">API Key</label>
+            <input
+              type="password"
+              id="loginKey"
+              class="form-input"
+              placeholder="Enter your API key"
+              autocomplete="current-password"
+              autocapitalize="off"
+              spellcheck="false"
+              required
+            />
+          </div>
+
+          <button type="submit" id="loginButton" class="btn-primary w-full">
+            <span class="btn-text">Login</span>
+            <svg
+              class="btn-loading hidden"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+            >
+              <circle
+                class="spinner"
+                cx="10"
+                cy="10"
+                r="8"
+                fill="none"
+                stroke-width="3"
+              ></circle>
+            </svg>
+          </button>
+        </form>
+
+        <div class="auth-switch">
+          <p class="text-gray-600 text-sm">
+            Don't have an account? <a
+              href="#"
+              id="showSignup"
+              class="text-primary hover:underline"
+              >Sign up</a
+            >
+          </p>
+        </div>
+
+        <form id="signupForm" class="space-y-6 hidden">
+          <div class="form-group">
+            <input
+              type="email"
+              id="signupEmail"
+              aria-label="Email address"
+              class="form-input"
+              placeholder="Enter your email address"
+              required
+            />
+            <small class="form-hint form-hint--attention"
+              >Activation code and API key will be sent to this email. (May be delayed or filtered as spam.)</small
+            >
+          </div>
+          <div class="form-group hidden" data-referral-feature>
+            <input
+              type="text"
+              id="signupReferralCode"
+              aria-label="Referral code (optional)"
+              name="referralCode"
+              class="form-input"
+              placeholder="Referral code (optional)"
+              autocomplete="off"
+            />
+            <small class="form-hint">Use a referral code to receive <span data-referral-reward-percent>5%</span> extra credit on your first purchase</small>
+          </div>
+
+          <button type="submit" id="signupButton" class="btn-primary w-full">
+            <span class="btn-text">Send Verification Code</span>
+            <svg
+              class="btn-loading hidden"
+              width="20"
+              height="20"
+              viewBox="0 0 20 20"
+            >
+              <circle
+                class="spinner"
+                cx="10"
+                cy="10"
+                r="8"
+                fill="none"
+                stroke-width="3"
+              ></circle>
+            </svg>
+          </button>
+        </form>
+
+        <div id="signupSuccess" class="hidden">
+          <div class="success-message">
+            <svg
+              class="w-16 h-16 text-green-500 mx-auto mb-4"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+              ></path>
+            </svg>
+            <h3 class="text-lg font-semibold text-gray-900 mb-2">
+              Verification Code Sent!
+            </h3>
+            <p class="text-gray-600 text-sm mb-4">
+              Please click the activation link in your email to complete
+              registration.
+            </p>
+            <p class="text-gray-600 text-sm mb-4">
+              API Base URL: <span class="api-base-url-anthropic"></span>
+            </p>
+            <p class="text-gray-600 text-sm mb-4">
+              The API Key will also be included in the activation email. Please
+              keep it safe.
+            </p>
+            <p class="mx-2 form-hint--attention">
+              May be delayed or in spam.
+            </p>
+            <button id="backToLogin" class="btn-outline">Back to Login</button>
+          </div>
+        </div>
+
+        <div class="auth-switch" id="showLoginLink" style="display: none">
+          <p class="text-gray-600 text-sm">
+            Already have an account?
+            <a href="#" id="showLogin" class="text-primary hover:underline"
+              >Login now</a
+            >
+          </p>
+        </div>
+
+        <footer class="text-center mt-8" data-xsi-attribution>
+          <small class="text-gray-600">
+            © 2022-2026 ·
+            <a href="https://xsirouter.com/en/" class="text-primary hover:underline">XSI</a> by
+            <a
+              href="https://xabclabs.com/en/about/"
+              class="text-primary hover:underline"
+              title="杭州悠云软件科技有限公司 (XABC Labs)"
+              >XABC Labs</a
+            > ·
+            <a href="https://xsirouter.com/en/license/" class="text-primary hover:underline">Annual License</a> ·
+            <a href="https://v.xabclabs.com" class="text-primary hover:underline">Certificate Lookup</a>
+          </small>
+        </footer>
+      </div>
+    </div>
+
+    <div id="mainApp" class="hidden">
+      <nav class="navbar">
+        <div class="navbar-container">
+          <div class="navbar-brand">
+            <a href="https://xsirouter.com/en" data-brand-logo-link
+              ><img src="/assets/icon.svg" width="64" class="mr-3" alt="XSI" data-brand-alt
+            /></a>
+            <div class="navbar-brand-copy">
+              <div class="brand-title-row">
+                <h1 class="navbar-title">
+                  <a
+                    href="/"
+                    class="text-inherit"
+                    data-brand-name
+                    >XSI</a
+                  >
+                </h1>
+                <a
+                  href="/"
+                  class="language-switch-link language-switch-link--nav"
+                  title="Switch to Chinese / 切换到中文"
+                  aria-label="Switch to Chinese"
+                >
+                  <svg aria-hidden="true" viewBox="0 0 24 24" class="language-switch-icon">
+                    <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Z"></path>
+                    <path d="M3.6 9h16.8M3.6 15h16.8M12 3c2.1 2.3 3.1 5.3 3.1 9s-1 6.7-3.1 9M12 3C9.9 5.3 8.9 8.3 8.9 12s1 6.7 3.1 9"></path>
+                  </svg>
+                  <span class="language-switch-link__text">中</span>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="navbar-broadcast" aria-label="Broadcast notice" data-broadcast-url="https://broadcast.xairouter.com/feed_main?mode=sequence" hidden>
+            <a class="navbar-broadcast__value" aria-live="polite"></a>
+          </div>
+          <div class="navbar-actions">
+            <a
+              id="supporterBadge"
+              class="supporter-badge"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="View XSI annual license certificate"
+              hidden
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 21 3.6 12.6a5.65 5.65 0 0 1 8-8l.4.4.4-.4a5.65 5.65 0 0 1 8 8Z"/>
+              </svg>
+              <span class="supporter-badge__text"></span>
+            </a>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              id="manageUsersLink"
+              class="mr-3 navbar-users-icon"
+              viewBox="0 0 512 512"
+              fill="currentColor"
+              stroke-width="2"
+            >
+              <path
+                d="M376.9 175.9c-.3 49.8-31.7 96.2-78.8 113.4-48.2 17.6-102.7 2.8-135.5-36.6-32.4-38.9-36.2-96-10.2-139.1 26-43.3 78.1-66.4 127.7-56.2 49.2 10.1 87.5 50.3 95.5 99.8C376.5 163.4 376.9 169.7 376.9 175.9c.1 9.6 15.1 9.7 15 0-.3-56.7-36-107.9-89.2-127.6-53-19.7-115.2-2.9-151.2 40.7-36.4 44.2-41.7 108.2-11.8 157.4 29.6 48.5 87.3 73.6 142.9 62.8 54.8-10.7 99.1-56.7 107.5-111.9 1.1-7.1 1.7-14.2 1.7-21.3C392 166.3 377 166.3 376.9 175.9zM22.7 469.8c49.5-48.5 111.9-82.8 180.5-94.4 64.5-10.9 131.8-.6 190.7 27.6 35.2 16.9 67.3 39.6 95.3 66.8 6.9 6.7 17.6-3.9 10.6-10.6-51.1-49.4-115.6-85-185.9-97.6-67.8-12.2-137.8-2.8-200.3 26.3C76 405.5 41.8 430.1 12.1 459.2 5.2 465.9 15.8 476.5 22.7 469.8L22.7 469.8z"
+              ></path>
+            </svg>
+            <div id="userInfo" class="user-info"></div>
+            <button id="logoutButton" class="btn-outline-danger">
+              <svg
+                class="w-4 h-4 mr-2"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
+                ></path>
+              </svg>
+              Exit
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="main-container has-sidebar">
+        <div class="tab-navigation">
+          <button class="tab-button active" data-tab="api">
+            <svg
+              class="tab-icon"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"
+              ></path>
+            </svg>
+            AI API
+          </button>
+          <button class="tab-button" data-tab="provider">
+            <svg
+              class="tab-icon"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"
+              ></path>
+            </svg>
+            Model Providers
+          </button>
+          <button class="tab-button" data-tab="config">
+            <svg
+              class="tab-icon"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+              ></path>
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
+              ></path>
+            </svg>
+            System Config
+          </button>
+          <button
+            class="tab-button hidden"
+            data-tab="revenue"
+            id="revenueTabButton"
+          >
+            <svg
+              class="tab-icon"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M4 19h16M7 16V8m5 8V5m5 11v-6"
+              ></path>
+            </svg>
+            Revenue
+          </button>
+          <button class="tab-button" data-tab="news">
+            <svg
+              class="tab-icon"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"
+              ></path>
+            </svg>
+            Broadcast
+          </button>
+          <button class="tab-button" data-tab="logs">
+            <svg
+              class="tab-icon"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+              ></path>
+            </svg>
+            Operation Logs
+          </button>
+        </div>
+
+        <div id="apiTab" class="tab-content">
+          <div class="api-docs-container">
+            <div class="api-section agent-entry" id="agent-entry">
+              <span class="agent-entry-badge">AI AGENT</span>
+              <h2 class="api-section-title">Hand your tenant to an AI agent</h2>
+              <p class="agent-entry-lead">
+                Copy the text below and paste it to Codex, Claude Code or any other AI agent on your machine. It already carries the address, and copying fills in the key you are signed in with; the agent reads the API notes first, then does what you ask: upstream keys, routing, prices and accounts.
+              </p>
+              <div class="code-example">
+                <div class="code-header">
+                  <h3>Paste to Codex, Claude Code or another agent</h3>
+                  <button
+                    type="button"
+                    class="btn-copy-code agent-entry-copy"
+                    onclick="window.xaiAdmin.copyAgentPrompt()"
+                  >
+                    Copy for your agent
+                  </button>
+                </div>
+                <pre class="code-block"><code id="agentPrompt">You are now operating my AI API account for me.
+Address: <span class="api-base-url-anthropic"></span>
+API key: sk-Xvs...
+First read <span class="api-base-url-anthropic"></span>/llms.txt, which describes every endpoint and convention.
+Then call <span class="api-base-url-anthropic"></span>/dashboard/status with this key to see what this account may do.
+Tell me what you can do for me, then wait for my instructions. Keep the key out of repositories and logs.</code></pre>
+              </div>
+              <p class="agent-entry-tip">This text contains your API key. Paste it only to your own agent.</p>
+            </div>
+
+            <div class="api-section api-architecture">
+              <div class="architecture-header">
+                <div>
+                  <h2 class="api-section-title"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="section-title-icon"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5 5-2z"/></svg> How It Works</h2>
+                  <p class="architecture-subtitle">
+                    One entrypoint handles auth, routing, and normalization
+                    before reaching model providers.
+                  </p>
+                </div>
+                <span class="architecture-badge">XSI Router</span>
+              </div>
+              <div class="architecture-content">
+                <figure class="architecture-figure">
+                  <img
+                    src="/assets/xai-architecture.svg"
+                    alt="XSI Router architecture diagram"
+                    loading="lazy"
+                  />
+                  <figcaption>
+                    XSI Router sits between clients and providers to apply
+                    policies, map models, and return consistent responses.
+                  </figcaption>
+                </figure>
+                <div class="architecture-steps">
+                  <div class="architecture-step">
+                    <span class="step-index">1</span>
+                    <div>
+                      <h3>Single entrypoint</h3>
+                      <p>Use one XAI API key and a unified base_url.</p>
+                    </div>
+                  </div>
+                  <div class="architecture-step">
+                    <span class="step-index">2</span>
+                    <div>
+                      <h3>Smart routing</h3>
+                      <p>
+                        Policies, model mapping, rate limits, and
+                        observability live in the router.
+                      </p>
+                    </div>
+                  </div>
+                  <div class="architecture-step">
+                    <span class="step-index">3</span>
+                    <div>
+                      <h3>Provider fan-out</h3>
+                      <p>
+                        Requests go to OpenAI, Claude, Gemini, and more, then
+                        normalize on the way back.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="api-section">
+              <h2 class="api-section-title"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="section-title-icon"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg> SDK Code Examples</h2>
+
+              <div class="code-example">
+                <div class="code-header">
+                  <h3>OpenAI SDK Example</h3>
+                  <button
+                    class="btn-copy-code"
+                    onclick="window.xaiAdmin.copyCode('openai')"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                      ></path>
+                    </svg>
+                    Copy
+                  </button>
+                </div>
+                <pre class="code-block" id="openai-code"><code>import os
+from openai import OpenAI
+
+XAI_API_KEY = os.getenv("XAI_API_KEY")
+client = OpenAI(
+    api_key=XAI_API_KEY,
+    base_url="<span class="api-base-url"></span>",
+)
+
+completion = client.chat.completions.create(
+    model="gpt-6.2-sol",
+    messages=[
+	{"role": "system", "content": "You are AI"},
+	{"role": "user", "content": "What is the meaning of life, the universe, and everything?"},
+    ],
+)
+
+print(completion.choices[0].message)</code></pre>
+              </div>
+
+              <div class="code-example">
+                <div class="code-header">
+                  <h3>Anthropic SDK Example</h3>
+                  <button
+                    class="btn-copy-code"
+                    onclick="window.xaiAdmin.copyCode('anthropic')"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                      ></path>
+                    </svg>
+                    Copy
+                  </button>
+                </div>
+                <pre class="code-block" id="anthropic-code"><code>import os
+from anthropic import Anthropic
+
+XAI_API_KEY = os.getenv("XAI_API_KEY")
+client = Anthropic(
+    api_key=XAI_API_KEY,
+    base_url="<span class="api-base-url-anthropic"></span>",
+)
+message = client.messages.create(
+    model="claude-sonnet-5-5",
+    max_tokens=128,
+    system="You are AI.",
+    messages=[
+	{
+	    "role": "user",
+	    "content": "What is the meaning of life, the universe, and everything?",
+	},
+    ],
+)
+print(message.content)</code></pre>
+              </div>
+            </div>
+
+            <div class="api-section">
+              <h2 class="api-section-title"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" class="section-title-icon"><path d="M9.5 2h5M10 2v6.2L4.7 17.6A2 2 0 0 0 6.5 21h11a2 2 0 0 0 1.8-3.4L14 8.2V2"/></svg> cURL Examples</h2>
+
+              <div class="code-example">
+                <div class="code-header">
+                  <h3>OpenAI /responses</h3>
+                  <button
+                    class="btn-copy-code"
+                    onclick="window.xaiAdmin.copyCode('curl-responses')"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                      ></path>
+                    </svg>
+                    Copy
+                  </button>
+                </div>
+                <pre class="code-block" id="curl-responses-code"><code>curl <span class="api-base-url"></span>/responses \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $XAI_API_KEY" \
+  -d '{
+    "model": "gpt-6.2-sol",
+    "input": "Explain what the Responses API does in one sentence."
+  }'</code></pre>
+              </div>
+
+              <div class="code-example">
+                <div class="code-header">
+                  <h3>OpenAI /chat/completions</h3>
+                  <button
+                    class="btn-copy-code"
+                    onclick="window.xaiAdmin.copyCode('curl-openai')"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                      ></path>
+                    </svg>
+                    Copy
+                  </button>
+                </div>
+                <pre class="code-block" id="curl-openai-code"><code>curl <span class="api-base-url"></span>/chat/completions \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $XAI_API_KEY" \
+  -d '{
+    "model": "gpt-6.2-sol",
+    "messages": [
+      {
+        "role": "developer",
+        "content": "You are a helpful assistant."
+      },
+      {
+        "role": "user",
+        "content": "Hello!"
+      }
+    ]
+  }'</code></pre>
+              </div>
+
+              <div class="code-example">
+                <div class="code-header">
+                  <h3>Images API /v1/images/generations</h3>
+                  <button
+                    class="btn-copy-code"
+                    onclick="window.xaiAdmin.copyCode('curl-images-generations')"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                      ></path>
+                    </svg>
+                    Copy
+                  </button>
+                </div>
+                <pre class="code-block" id="curl-images-generations-code"><code>curl <span class="api-base-url-anthropic"></span>/v1/images/generations \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $XAI_API_KEY" \
+  -d '{
+    "model": "gpt-image-2.6-sunburst",
+    "prompt": "Generate a polished square portrait of a professional XAI AI assistant in a bright futuristic control room. No text, no logos, no watermark.",
+    "size": "1024x1024",
+    "quality": "high",
+    "output_format": "png"
+  }' | jq -r '.data[0].b64_json' | base64 -d > xai-image.png</code></pre>
+              </div>
+
+              <div class="code-example">
+                <div class="code-header">
+                  <h3>Images API /v1/images/edits</h3>
+                  <button
+                    class="btn-copy-code"
+                    onclick="window.xaiAdmin.copyCode('curl-images-edits')"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                      ></path>
+                    </svg>
+                    Copy
+                  </button>
+                </div>
+                <pre class="code-block" id="curl-images-edits-code"><code>curl <span class="api-base-url-anthropic"></span>/v1/images/edits \
+  -H "Authorization: Bearer $XAI_API_KEY" \
+  -F "model=gpt-image-2.6-sunburst" \
+  -F "<!--email_off-->image=@source.png<!--/email_off-->" \
+  -F "prompt=Keep the same assistant identity and pose, but make the lighting brighter and add subtle floating interface panels. No text, no logos, no watermark." \
+  -F "size=1024x1024" \
+  -F "quality=high" \
+  -F "output_format=png" \
+  | jq -r '.data[0].b64_json' | base64 -d > xai-image-edited.png</code></pre>
+              </div>
+
+              <div class="code-example">
+                <div class="code-header">
+                  <h3>Anthropic /messages</h3>
+                  <button
+                    class="btn-copy-code"
+                    onclick="window.xaiAdmin.copyCode('curl-anthropic')"
+                  >
+                    <svg
+                      class="w-4 h-4"
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        stroke-width="2"
+                        d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+                      ></path>
+                    </svg>
+                    Copy
+                  </button>
+                </div>
+                <pre class="code-block" id="curl-anthropic-code"><code>curl <span class="api-base-url-anthropic"></span>/v1/messages \
+  -H 'Content-Type: application/json' \
+  -H 'anthropic-version: 2023-06-01' \
+  -H "X-Api-Key: $XAI_API_KEY" \
+  -d '{
+    "max_tokens": 1024,
+    "messages": [
+      {
+        "content": "Hello, world",
+        "role": "user"
+      }
+    ],
+    "model": "claude-sonnet-5-5"
+  }'</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="providerTab" class="tab-content hidden">
+          <div class="provider-stats-cards">
+            <div class="stat-card">
+              <div class="stat-icon bg-blue-100 text-blue-600">
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"
+                  ></path>
+                </svg>
+              </div>
+              <div class="stat-content">
+                <p class="stat-label">Total Levels</p>
+                <p class="stat-value" id="totalLevels">-</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon bg-green-100 text-green-600">
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  ></path>
+                </svg>
+              </div>
+              <div class="stat-content">
+                <p class="stat-label">Total Keys</p>
+                <p class="stat-value" id="totalKeys">-</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon bg-purple-100 text-purple-600">
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"
+                  ></path>
+                </svg>
+              </div>
+              <div class="stat-content">
+                <p class="stat-label">Active Keys</p>
+                <p class="stat-value" id="activeKeys">-</p>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon bg-pink-100 text-pink-600">
+                <svg
+                  class="w-6 h-6"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"
+                  ></path>
+                </svg>
+              </div>
+              <div class="stat-content">
+                <p class="stat-label">Sleeping Keys</p>
+                <p class="stat-value" id="sleepingKeys">-</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="content-card">
+            <h2 class="card-title">Add New Provider</h2>
+            <form id="addProviderForm" class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="providerName">Name</label>
+                <input
+                  id="providerName"
+                  name="name"
+                  type="text"
+                  class="form-input"
+                  placeholder="Optional, for identification (e.g., OpenAI)"
+                />
+              </div>
+              <div class="form-group">
+                <label class="form-label required" for="providerLevel">Level</label>
+                <input
+                  id="providerLevel"
+                  name="level"
+                  type="number"
+                  required
+                  class="form-input"
+                  placeholder="Model group (usually one group number per model provider)"
+                />
+                <small class="form-hint" data-level-autofill-hint>
+                  We'll auto-fill the Level when a matching provider already exists so you can keep the same rotation group, but you can still override it anytime.
+                </small>
+              </div>
+              <div class="form-group col-span-2">
+                <label class="form-label" for="providerPreset">Common Providers</label>
+                <select
+                  name="providerPreset"
+                  class="form-input"
+                  id="providerPreset"
+                >
+                  <option value="">
+                    -- Select from list OR enter manually --
+                  </option>
+                </select>
+                <small class="form-hint" data-provider-preset-hint>
+                  A preset fills the Provider URL and configuration type, and everything remains editable.
+                </small>
+              </div>
+              <div class="form-group col-span-2">
+                <label class="form-label required" for="providerUrl">Provider</label>
+                <input
+                  id="providerUrl"
+                  name="provider"
+                  type="url"
+                  required
+                  class="form-input"
+                  placeholder="https://api.openai.com"
+                />
+              </div>
+              <div class="form-group col-span-2">
+                <label class="form-label required" for="providerSecretKey"
+                  >SecretKey<span class="form-label-note"
+                    >Encrypted at rest; only you can decrypt. Sub-accounts can
+                    call but cannot view your key.</span
+                  ></label
+                >
+                <input
+                  id="providerSecretKey"
+                  name="secretKey"
+                  type="text"
+                  required
+                  class="form-input"
+                  placeholder="API Key"
+                />
+              </div>
+              <div class="form-group col-span-2">
+                <label class="form-label" for="addProviderType">Configuration Type</label>
+                <select
+                  id="addProviderType"
+                  name="providerType"
+                  class="form-input"
+                  onchange="window.xaiAdmin.toggleProviderConfig(this.value)"
+                >
+                  <option value="standard">Standard Configuration</option>
+                  <option value="azure">Azure OpenAI Configuration</option>
+                  <option value="vertex">Google Vertex AI Configuration</option>
+                  <option value="openai-live">OpenAI Live-compatible upstream (e.g. an XAI Codex plan)</option>
+                </select>
+              </div>
+              <div id="azureConfig" class="col-span-2 hidden">
+                <div class="border-l-4 border-blue-500 bg-blue-50 p-4 mb-4">
+                  <p class="text-sm text-blue-700">
+                    Azure OpenAI Configuration
+                  </p>
+                  <p class="text-xs text-blue-600 mt-1">
+                    Provider should be your Azure endpoint, e.g.:
+                    https://your-resource.openai.azure.com
+                  </p>
+                </div>
+                <div class="form-group col-span-2">
+                  <label class="form-label" for="addAzureModelMapping">Model → Deployment Mapping</label>
+                  <textarea
+                    id="addAzureModelMapping"
+                    name="azureModelMapping"
+                    class="form-input"
+                    rows="5"
+                    placeholder='{"gpt-6.2-sol": "my-sol", "gpt-6.2-astra": "my-astra", "gpt-6*": "gpt6", "*": "default-deployment"}'
+                  ></textarea>
+                  <small class="form-hint"
+                    >Model to deployment mapping, supports wildcards like gpt-6*
+                    (JSON format, optional)</small
+                  >
+                </div>
+                <div class="form-group col-span-2">
+                  <label class="form-label" for="addAzureApiVersions">API Version Mapping</label>
+                  <textarea
+                    id="addAzureApiVersions"
+                    name="azureApiVersions"
+                    class="form-input"
+                    rows="3"
+                    placeholder='{"chat": "2025-01-01-preview", "embeddings": "2024-02-01", "responses": "2025-04-01-preview", "audio": "2025-03-01-preview", "images": "2025-04-01-preview"}'
+                  ></textarea>
+                  <small class="form-hint"
+                    >API version mapping for different endpoints (JSON format,
+                    optional, leave empty to use system defaults)</small
+                  >
+                </div>
+              </div>
+              <div id="vertexConfig" class="col-span-2 hidden">
+                <div class="border-l-4 border-green-500 bg-green-50 p-4 mb-4">
+                  <p class="text-sm text-green-700">
+                    Google Vertex AI Configuration
+                  </p>
+                  <p class="text-xs text-green-600 mt-1">
+                    The Provider and SecretKey above are just placeholders,
+                    e.g.: https://aiplatform.googleapis.com, where
+                    SecretKey still needs to be 51 characters. The configuration
+                    below requires service account credentials and project
+                    information
+                  </p>
+                </div>
+                <div class="form-group col-span-2">
+                  <label class="form-label required" for="addVertexBaseUrl">Base URL</label>
+                  <input
+                    id="addVertexBaseUrl"
+                    name="vertexBaseUrl"
+                    type="text"
+                    class="form-input"
+                    placeholder="https://aiplatform.googleapis.com/v1/projects/{project}/locations/{location}"
+                  />
+                  <small class="form-hint"
+                    >Vertex AI endpoint URL including project and location
+                    information</small
+                  >
+                </div>
+                <div class="form-group col-span-2">
+                  <label class="form-label required" for="addVertexProjectId">Project ID</label>
+                  <input
+                    id="addVertexProjectId"
+                    name="vertexProjectId"
+                    type="text"
+                    class="form-input"
+                    placeholder="my-gcp-project"
+                  />
+                  <small class="form-hint">Google Cloud Project ID</small>
+                </div>
+                <div class="form-group col-span-2">
+                  <label class="form-label required" for="addVertexClientEmail">Client Email</label>
+                  <input
+                    id="addVertexClientEmail"
+                    name="vertexClientEmail"
+                    type="email"
+                    class="form-input"
+                    placeholder="service-account@project.iam.gserviceaccount.com"
+                  />
+                  <small class="form-hint">Service account email address</small>
+                </div>
+                <div class="form-group col-span-2">
+                  <label class="form-label required" for="addVertexPrivateKey">Private Key</label>
+                  <textarea
+                    id="addVertexPrivateKey"
+                    name="vertexPrivateKey"
+                    class="form-input"
+                    rows="10"
+                    placeholder="-----BEGIN RSA PRIVATE KEY-----
+...
+-----END RSA PRIVATE KEY-----"
+                  ></textarea>
+                  <small class="form-hint"
+                    >Service account private key (PEM format)</small
+                  >
+                </div>
+              </div>
+              <div class="form-group col-span-2">
+                <label class="form-label" for="providerNoSleep">Sleep Policy</label>
+                <div class="status-toggle">
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="providerNoSleep" name="noSleep" />
+                    <span class="toggle-slider"></span>
+                    <span class="toggle-label">
+                      <span class="toggle-on">No Sleep</span>
+                      <span class="toggle-off">Can Sleep</span>
+                    </span>
+                  </label>
+                </div>
+                <small class="form-hint"
+                  >When enabled, this key stays in rotation even when automatic sleep conditions are met.</small
+                >
+              </div>
+              <div class="form-actions col-span-2">
+                <button type="submit" class="btn-primary">
+                  <svg
+                    class="w-5 h-5 mr-2"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 6v6m0 0v6m0-6h6m-6 0H6"
+                    ></path>
+                  </svg>
+                  Add Provider
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="provider-list-container">
+            <div class="provider-list-header">
+              <h2 class="provider-list-title">Provider List</h2>
+            </div>
+
+            <div id="providerListContent" class="provider-levels">
+              <div class="loading-state">
+                <div class="loading-spinner">
+                  <svg class="spinner-icon w-8 h-8" viewBox="0 0 50 50">
+                    <circle
+                      class="spinner-circle"
+                      cx="25"
+                      cy="25"
+                      r="20"
+                      fill="none"
+                      stroke-width="5"
+                    ></circle>
+                  </svg>
+                </div>
+                <p class="mt-2">Loading...</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="configTab" class="tab-content hidden">
+          <div class="content-card">
+            <h2 class="card-title">System Configuration Management</h2>
+
+            <!-- Owner Pricing (delta overlay) -->
+            <div class="config-section">
+              <h3 class="section-title">Model Pricing (Owner Overrides)</h3>
+              <p class="text-gray-600 mb-3">
+                Provide only the deltas from system defaults. Applied
+                immediately; requests prefer Owner overrides and fall back to
+                defaults.
+              </p>
+              <div class="bg-blue-50 border-l-4 border-blue-400 p-3 mb-3 text-sm">
+                <div class="flex">
+                  <div class="flex-shrink-0">
+                    <svg class="h-5 w-5 text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+                      <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                    </svg>
+                  </div>
+                  <div class="ml-3">
+                    <p class="text-blue-700">
+                      <strong>Override examples:</strong><br>
+                      • Override an existing model: <code>{"ChatPricing":{"gpt-6.2-sol":{"InputText":4.5,"OutputText":12.5,"Rates":1}}}</code><br>
+                      • Add a custom model: <code>{"ChatPricing":{"my-model":{"InputText":1,"OutputText":2,"Rates":1}}}</code><br>
+                      • Free model (Rates=0): <code>{"ChatPricing":{"free-model":{"InputText":0,"OutputText":0,"Rates":0}}}</code>
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3 mb-3">
+                <button id="loadPricingBtn" class="btn-outline">
+                  Load Current
+                </button>
+                <div class="text-sm text-gray-500" id="pricingStats">—</div>
+              </div>
+
+              <div class="pricing-model-editor">
+                <div class="pricing-model-editor__header">
+                  <div>
+                    <h4 class="pricing-model-editor__title">Single Model Override</h4>
+                    <p class="pricing-model-editor__subtitle">
+                      Maintain one model override at a time. Saving reloads the latest PRICING first, merges this model, and preserves other model entries.
+                    </p>
+                  </div>
+                </div>
+                <div class="form-grid pricing-model-selector-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="pricingModelCategory">Billing Type</label>
+                    <select id="pricingModelCategory" class="form-input">
+                      <option value="ChatPricing">ChatPricing</option>
+                      <option value="ImgPricing">ImgPricing</option>
+                      <option value="VideoPricing">VideoPricing</option>
+                      <option value="AudioPricing">AudioPricing</option>
+                      <option value="RerankPricing">RerankPricing</option>
+                      <option value="CallPricing">CallPricing</option>
+                      <option value="FineTuningPricing">FineTuningPricing</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="pricingModelName">Model ID</label>
+                    <input
+                      id="pricingModelName"
+                      class="form-input"
+                      type="text"
+                      autocomplete="off"
+                      placeholder="gpt-6.2-sol"
+                    />
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="pricingModelJSON">Model Pricing JSON</label>
+                  <textarea
+                    id="pricingModelJSON"
+                    class="form-input pricing-model-json"
+                    rows="7"
+                    placeholder='{"InputText":2.5,"CachedText":0.25,"OutputText":15,"Rates":1}'
+                  ></textarea>
+                  <small class="form-hint" id="pricingModelHint">
+                    Enter only the single model object, without the outer ChatPricing wrapper. Rates is required; use 0 for a free model.
+                  </small>
+                </div>
+                <div class="form-actions pricing-model-actions">
+                  <button id="loadModelPricingBtn" type="button" class="btn-outline">
+                    Load Override
+                  </button>
+                  <button id="previewModelPricingBtn" type="button" class="btn-outline">
+                    Preview Effective Price
+                  </button>
+                  <button id="fillModelPricingTemplateBtn" type="button" class="btn-outline">
+                    Fill Template
+                  </button>
+                  <button id="saveModelPricingBtn" type="button" class="btn-primary">
+                    Save This Model
+                  </button>
+                  <button id="deleteModelPricingBtn" type="button" class="btn-outline-danger">
+                    Delete Override
+                  </button>
+                </div>
+                <div class="pricing-model-preview" id="pricingModelPreview">
+                  <div class="pricing-model-preview__empty">
+                    Select a model to view system defaults, active Owner base prices, multipliers, and final display prices.
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="pricingJSON">PRICING JSON (delta only)</label>
+                <div class="pricing-presets" id="pricingPresets">
+                  <span class="preset-hint">One-tap fill</span>
+                  <button
+                    type="button"
+                    class="preset-chip primary"
+                    data-pricing-preset="openaiPopular"
+                  >
+                    Template1
+                  </button>
+                  <button
+                    type="button"
+                    class="preset-chip"
+                    data-pricing-preset="balancedValue"
+                  >
+                    Template2
+                  </button>
+                  <button
+                    type="button"
+                    class="preset-chip"
+                    data-pricing-preset="clear"
+                  >
+                    Clear input
+                  </button>
+                </div>
+                <textarea
+                  id="pricingJSON"
+                  class="form-input"
+                  rows="10"
+                  placeholder='{"ChatPricing":{"gpt-6.2-sol":{"InputText":4.5,"OutputText":12.5,"Rates":1}}}'
+                ></textarea>
+                <small class="form-hint"
+                  >Limits: total entries ≤ 1024, size ≤ 128k.</small
+                >
+              </div>
+
+              <div class="form-actions">
+                <button id="savePricingBtn" class="btn-primary">
+                  <svg
+                    class="w-5 h-5 mr-2"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 13l4 4L19 7"
+                    ></path>
+                  </svg>
+                  Save Pricing (Apply Now)
+                </button>
+                <button id="clearPricingBtn" class="btn-outline">
+                  Clear (Restore Defaults)
+                </button>
+              </div>
+            </div>
+
+            <!-- Product catalog scope -->
+            <div class="config-section hidden" id="catalogTenantSection">
+              <h3 class="section-title">Product Catalog Scope</h3>
+              <p class="text-gray-600 mb-3">
+                Multi-tenant payment gateways can use the shared catalog or a tenant-dedicated catalog. Choose Shared Catalog to edit global products, or choose a dedicated tenant to edit its cloned product definitions. Newer ypay builds may set <code>tenant_allowlist</code> on each product to show it only for selected tenant codes; omitting it keeps the product visible to all tenants. The array must not be empty and must not contain blank or duplicate entries; tenant-code case must match the actual tenant code.
+              </p>
+              <div class="form-group">
+                <label class="form-label" for="catalogTenantScope">Editing Scope</label>
+                <select id="catalogTenantScope" class="form-input">
+                  <option value="shared" selected>Shared Catalog</option>
+                </select>
+                <small class="form-hint" id="catalogTenantHint">
+                  Only tenants with catalog.mode=dedicated in tenants.json are listed here.
+                </small>
+              </div>
+            </div>
+
+            <!-- Subscription plan management -->
+            <div class="config-section hidden" id="subscriptionSection">
+              <h3 class="section-title">Subscription Plans</h3>
+              <p class="text-gray-600 mb-3">
+                Push sellable subscription plans to the frontend. `active: false` means the plan is hidden from the storefront and no longer purchasable.
+              </p>
+              <div class="form-group">
+                <label class="form-label" for="subscriptionPlansJSON">Plans JSON Array</label>
+                <textarea
+                  id="subscriptionPlansJSON"
+                  class="form-input"
+                  rows="8"
+                  placeholder='[{"code":"subscription-l1","name":"Gemini Subscription","price_fen":6600,"tier_rank":20,"credit_amount":3000,"duration_days":31,"rpm":30,"rph":500,"rpd":1000,"tpm":500000,"tph":5000000,"tpd":30000000,"user_limit":8,"allow_models":"doubao* gemini*","resources":"/v1/responses,/responses,/v1/alpha/search,/alpha/search,/v1/messages,/messages,/v1/chat,/chat","model_mapper":"*","gear":0,"level":3,"level_mode":"fixed","level_mapper":"doubao*=19,gemini*=3","active":true}]'
+                ></textarea>
+                <small class="form-hint" id="subscriptionPlansHint">
+                  Fields: code, name, price_fen, tier_rank, rpm/rph/rpd/tpm/tph/tpd (all optional; if omitted, checkout will not update that account limit), user_limit (optional; omit to keep the current sub-user quota, set 0 to remove it), allow_models, resources (optional; omit to keep resources unchanged, set to apply an exact resource allowlist; recommended default: /v1/responses,/responses,/v1/alpha/search,/alpha/search,/v1/messages,/messages,/v1/chat,/chat), model_mapper (optional, default "*"), gear, level, level_mode (optional; fixed or order_user_id, which sets Level to the buyer user ID, forces gear=0, and clears LevelMapper), level_mapper, credit_amount, duration_days, <code>tenant_allowlist</code> (optional array of tenant codes, for example ["official"]; omit it for all tenants), active (optional). Group buy can use group_buy: {"enabled":true,"total_price_fen":150000,"target_count":5,"total_credit_amount":50000,"deadline_hours":72,"fulfillment_mode":"manual_resource_confirm","level_mode":"leader_user_id","replacement_mode":"replace_on_launch","gear":0}.
+                </small>
+              </div>
+              <div class="form-actions">
+                <button id="loadSubscriptionPlans" class="btn-outline">
+                  Load Plans
+                </button>
+                <button id="saveSubscriptionPlans" class="btn-primary">
+                  Save Plans
+                </button>
+              </div>
+            </div>
+
+            <div class="config-section hidden" id="paygSection">
+              <h3 class="section-title">PAYG Card Products</h3>
+              <p class="text-gray-600 mb-3">
+                Standalone PAYG products for users. Each SKU can set a fixed sale price, granted credits, and an optional validity window without changing subscription policy; use <code>tenant_allowlist</code> to limit the stores where it is offered.
+              </p>
+              <div class="form-group">
+                <label class="form-label" for="paygProductsJSON">PAYG Card JSON Array</label>
+                <textarea
+                  id="paygProductsJSON"
+                  class="form-input"
+                  rows="6"
+                  placeholder='[{"code":"flash-1000","name":"1000 Credit Flash Card","price_fen":10000,"grant_amount":1000,"duration_days":5,"description":"Campaign PAYG card valid for 5 days","policy_profile":"dev-codex","policy":{"role":3,"gear":0,"level":10,"factor":1.2,"allow_models":"gpt*","resources":"/v1/responses,/responses,/v1/alpha/search,/alpha/search,/v1/messages,/messages,/v1/chat,/chat","model_mapper":"*","level_mapper":"gpt*=10","rpm":1000,"rpd":10000},"active":true}]'
+                ></textarea>
+                <small class="form-hint" id="paygProductsHint">
+                  Fields: code, name, price_fen, grant_amount, duration_days (optional; omit for no expiry), description (optional), policy_profile (optional; defaults to code), policy (optional; when present this becomes a permanent strategy product and may include resources for an exact resource allowlist; recommended default: /v1/responses,/responses,/v1/alpha/search,/alpha/search,/v1/messages,/messages,/v1/chat,/chat), <code>tenant_allowlist</code> (optional array of tenant codes; omit it for all tenants), group_buy (optional; total price and total credit split evenly, manual launch after group formation), active (optional). For predictable behavior, define a complete strategy and at minimum include role, gear, level, and allow_models.
+                </small>
+              </div>
+              <div class="form-actions">
+                <button id="loadPaygProducts" class="btn-outline">
+                  Load PAYG Cards
+                </button>
+                <button id="savePaygProducts" class="btn-primary">
+                  Save PAYG Cards
+                </button>
+              </div>
+            </div>
+
+            <div class="config-section hidden" id="addonSection">
+              <h3 class="section-title">Extra Usage Products</h3>
+              <p class="text-gray-600 mb-3">
+                Extra usage products for daily overage top-ups. Each purchase adds credits to the pay-as-you-go balance without changing the subscription, and extra usage should usually expire after 31 days.
+              </p>
+              <div class="form-group">
+                <label class="form-label" for="addonProductsJSON">Extra Usage Products JSON Array</label>
+                <textarea
+                  id="addonProductsJSON"
+                  class="form-input"
+                  rows="6"
+                  placeholder='[{"code":"addon-1000","name":"1000 Extra Usage","price_fen":2000,"grant_amount":1000,"duration_days":31,"description":"Daily overage top-up","active":true}]'
+                ></textarea>
+                <small class="form-hint" id="addonProductsHint">
+                  Fields: code, name, price_fen, grant_amount, duration_days, description (optional), <code>tenant_allowlist</code> (optional array of tenant codes; omit it for all tenants), group_buy (optional; total price and total credit split evenly, manual launch after group formation), active (optional). Purchase eligibility is enforced by the payment gateway using the product active state and tenant visibility.
+                </small>
+              </div>
+              <div class="form-actions">
+                <button id="loadAddonProducts" class="btn-outline">
+                  Load Extra Usage Products
+                </button>
+                <button id="saveAddonProducts" class="btn-primary">
+                  Save Extra Usage Products
+                </button>
+              </div>
+            </div>
+
+            <div class="config-section hidden" id="serviceSection">
+              <h3 class="section-title">Services / Digital Goods</h3>
+              <p class="text-gray-600 mb-3">
+                Use this for digital goods, remote installation, manual services, and other fulfilled products. Paid orders become service orders instead of account credits.
+              </p>
+              <div class="form-group">
+                <label class="form-label" for="serviceProductsJSON">Services / Digital Goods JSON Array</label>
+                <textarea
+                  id="serviceProductsJSON"
+                  class="form-input"
+                  rows="5"
+                  placeholder='[{"code":"digital-product-1","name":"Digital Product x1","price_fen":9900,"description":"Delivery body will be sent by email after payment","delivery_type":"digital","unit_count":1,"active":true},{"code":"digital-product-10","name":"Digital Product x10","price_fen":88000,"description":"Bulk pack of 10. Delivery body will be sent by email after payment","delivery_type":"digital","unit_count":10,"active":true}]'
+                ></textarea>
+                <small class="form-hint" id="serviceProductsHint">
+                  Fields: code, name, price_fen, description (optional), delivery_type (digital means email-delivered digital goods), unit_count (optional), <code>tenant_allowlist</code> (optional array of tenant codes; omit it for all tenants), group_buy (optional; total price split evenly, manual launch after group formation), active (optional).
+                </small>
+              </div>
+              <div class="form-actions">
+                <button id="loadServiceProducts" class="btn-outline">
+                  Load Products
+                </button>
+                <button id="saveServiceProducts" class="btn-primary">
+                  Save Products
+                </button>
+              </div>
+            </div>
+
+            <div class="config-section hidden" id="serviceOrdersSection">
+              <h3 class="section-title service-orders-section-title">
+                Service / Digital Goods Orders
+                <span id="servicePendingBadge" class="service-pending-badge hidden">Pending Delivery 0</span>
+              </h3>
+              <div class="form-actions form-actions--start">
+                <select id="serviceOrdersFilter" class="form-input field-w-sm">
+                  <option value="">All statuses</option>
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                  <option value="cancelled">Cancelled</option>
+                </select>
+                <button id="loadServiceOrders" class="btn-outline">Refresh Orders</button>
+              </div>
+              <div id="serviceOrdersContainer" class="mt-4 text-sm text-gray-600">
+                No service/digital goods order data yet
+              </div>
+            </div>
+
+            <div class="config-section hidden" id="invoiceRequestsSection">
+              <h3 class="section-title invoice-section-title">
+                Invoice Requests
+                <span id="invoicePendingBadge" class="invoice-pending-badge hidden">Pending 0</span>
+              </h3>
+              <div class="form-actions form-actions--start">
+                <div class="form-group hidden field-w-sm" id="invoiceTenantField" style="margin-bottom: 0">
+                  <select id="invoiceTenantScope" class="form-input">
+                    <option value="all" selected>All stores</option>
+                  </select>
+                </div>
+                <select id="invoiceRequestsFilter" class="form-input field-w-sm">
+                  <option value="pending">Pending</option>
+                  <option value="completed">Completed</option>
+                  <option value="">All statuses</option>
+                </select>
+                <button id="loadInvoiceRequests" class="btn-outline">Refresh Invoices</button>
+              </div>
+              <div id="invoiceRequestsContainer" class="mt-4 text-sm text-gray-600">
+                No invoice requests yet
+              </div>
+            </div>
+
+            <div class="config-section hidden" id="groupBuySection">
+              <h3 class="section-title group-buy-section-title">
+                Group Buy Launch
+                <span id="groupBuyLaunchBadge" class="group-buy-launch-badge hidden">Ready 0</span>
+              </h3>
+              <p class="text-gray-600 mb-3">
+                After the group is formed, confirm resources are configured, then launch the group.
+              </p>
+              <div class="form-actions form-actions--start">
+                <select id="groupBuyStatusFilter" class="form-input field-w-md">
+                  <option value="">All statuses</option>
+                  <option value="open">Waiting for group</option>
+                  <option value="formed_pending_resource">Ready to launch</option>
+                  <option value="launched">Launched</option>
+                  <option value="expired">Expired</option>
+                </select>
+                <button id="loadGroupBuys" class="btn-outline">Refresh Group Buys</button>
+              </div>
+              <div id="groupBuyContainer" class="mt-4 text-sm text-gray-600">
+                No group buy data yet
+              </div>
+            </div>
+
+            <div class="config-section hidden" id="refundOpsSection">
+              <h3 class="section-title">Refund Operations</h3>
+              <p class="text-gray-600 mb-3">
+                Root admins can look up an order and trigger an original-route refund. This panel does not enforce the local refund-window rule, but the final result still depends on payment gateway rules. The preview assumes a 15% fee by default; unlaunched group buys refund in full with no fee. Leaving the amount blank lets the backend calculate the refundable maximum; a manual amount means actual gateway refund, and the backend remains the source of truth.
+              </p>
+              <div class="form-actions form-actions--start">
+                <input
+                  id="adminRefundOutTradeNo"
+                  class="form-input field-w-lg"
+                  placeholder="Order out_trade_no (recommended)"
+                />
+                <input
+                  id="adminRefundOrderId"
+                  class="form-input field-w-sm"
+                  inputmode="numeric"
+                  placeholder="Order ID (optional)"
+                />
+                <button id="loadAdminRefundOrder" class="btn-outline">Lookup Order</button>
+              </div>
+              <div class="form-actions form-actions--start mt-3">
+                <input
+                  id="adminRefundUserId"
+                  class="form-input field-w-sm"
+                  inputmode="numeric"
+                  placeholder="User ID"
+                />
+                <button id="loadAdminRefundUserOrders" class="btn-outline">Lookup 90-Day Orders</button>
+              </div>
+              <div class="form-hint mt-2">
+                Use the first row to look up one order by order number/order ID; use the second row to find refundable Paid orders with paid_at in the last 90 days by user ID.
+              </div>
+              <div id="adminRefundUserOrdersContainer" class="mt-4 text-sm text-gray-600"></div>
+              <div id="adminRefundOrderContainer" class="mt-4 text-sm text-gray-600">
+                Enter an order number or order ID to load refund details
+              </div>
+              <div id="adminRefundActionPanel" class="mt-4 hidden">
+                <div class="form-actions form-actions--start">
+                  <input
+                    id="adminRefundAmount"
+                    class="form-input field-w-sm"
+                    inputmode="decimal"
+                    placeholder="Actual refund in CNY (blank = max refundable)"
+                  />
+                  <input
+                    id="adminRefundReason"
+                    class="form-input field-w-lg"
+                    placeholder="Refund reason (optional)"
+                  />
+                  <button id="submitAdminRefund" class="btn-primary">Trigger Gateway Refund</button>
+                </div>
+                <div id="adminRefundPreview" class="form-hint mt-2">
+                  The refund estimate and reclaim summary will appear here after order lookup.
+                </div>
+              </div>
+            </div>
+
+            <form id="configForm" class="config-form">
+              <div
+                class="config-section hidden"
+                id="signupSecuritySection"
+                data-root-only-config="true"
+              >
+                <h3 class="section-title">Signup Security</h3>
+
+                <div class="form-group">
+                  <label class="form-label" for="cfgSignupAllowDomains">Email Domain Allowlist</label>
+                  <textarea
+                    id="cfgSignupAllowDomains"
+                    name="SIGNUP_ALLOW_DOMAINS"
+                    class="form-input"
+                    rows="6"
+                    placeholder="company.com&#10;*.school.edu.cn"
+                  ></textarea>
+                  <small class="form-hint">
+                    Leave empty to disable the allowlist.<br>
+                    Separate rules with new lines, commas, or spaces.<br>
+                    Exact domain: <code>company.com</code><br>
+                    Suffix match: <code>*.school.edu.cn</code> (matches the base domain and subdomains)<br>
+                    TLD suffix match: <code>*.cc</code> (matches all .cc email domains)<br>
+                    Non-matching domains are blocked before signup verification emails are sent.
+                  </small>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="cfgSignupDenyDomains">EMail Domain Denylist</label>
+                  <textarea
+                    id="cfgSignupDenyDomains"
+                    name="SIGNUP_DENY_DOMAINS"
+                    class="form-input"
+                    rows="6"
+                    placeholder="api64.top&#10;mailinator.com&#10;*.guerrillamail.com"
+                  ></textarea>
+                  <small class="form-hint">
+                    Separate rules with new lines, commas, or spaces.<br>
+                    Exact domain: <code>api64.top</code><br>
+                    Suffix match: <code>*.guerrillamail.com</code> (matches the base domain and subdomains)<br>
+                    TLD suffix match: <code>*.cc</code> (matches all .cc email domains)<br>
+                    Matching domains are blocked before signup verification emails are sent.
+                  </small>
+                </div>
+              </div>
+
+              <div class="config-section">
+                <h3 class="section-title">Basic Configuration</h3>
+
+                <div class="form-group">
+                  <label class="form-label" for="cfgXaiMail">System Notification Email</label>
+                  <input
+                    id="cfgXaiMail"
+                    name="XAI_MAIL"
+                    type="text"
+                    class="form-input"
+                    placeholder="info@example.com"
+                  />
+                  <small class="form-hint">System notification email</small>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="cfgResources">Allowed Resource Paths</label>
+                  <textarea
+                    id="cfgResources"
+                    name="RESOURCES"
+                    class="form-input"
+                    rows="3"
+                    placeholder="/v1/responses,/responses,/v1/alpha/search,/alpha/search,/v1/messages,/messages,/v1/chat,/chat"
+                  ></textarea>
+                  <small class="form-hint"
+                    >Comma-separated API paths; recommended default: /v1/responses,/responses,/v1/alpha/search,/alpha/search,/v1/messages,/messages,/v1/chat,/chat</small
+                  >
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="cfgModelLimits">System Model Limits (JSON)</label>
+                  <div class="model-limit-presets" id="modelLimitPresets">
+                    <span class="preset-hint">Quick fill</span>
+                    <button
+                      type="button"
+                      class="preset-chip primary"
+                      data-model-preset="gpt4o"
+                    >
+                      gpt-6.2-sol template
+                    </button>
+                    <button
+                      type="button"
+                      class="preset-chip"
+                      data-model-preset="gpt4oMiniCombo"
+                    >
+                      gpt-6.2-sol + gpt-6-luna
+                    </button>
+                    <button
+                      type="button"
+                      class="preset-chip"
+                      data-model-preset="clear"
+                    >
+                      Send "*" to clear
+                    </button>
+                  </div>
+                  <textarea
+                    id="cfgModelLimits"
+                    name="MODEL_LIMITS"
+                    class="form-input font-mono text-sm"
+                    rows="8"
+                    placeholder='{"gpt-6.2-sol": {"rpm": 500, "rph": 10000, "rpd": 100000, "tpm": 50000, "tph": 1000000, "tpd": 10000000}, "gpt-6-luna": {"rpm": 100, "rph": 2000, "rpd": 20000, "tpm": 10000, "tph": 200000, "tpd": 2000000}}'
+                  ></textarea>
+                  <small class="form-hint">Supports JSON; you can also enter "*" to clear all, or "-gpt-6.2-sol, -gpt-6-luna" to remove specific models. Each model can have rpm, rph, rpd, tpm, tph, tpd limits. Leave empty to keep current settings.</small>
+                </div>
+
+              </div>
+
+              <div class="config-section">
+                <h3 class="section-title">Email Configuration</h3>
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label class="form-label" for="cfgEmailSmtp">SMTP Server</label>
+                    <input
+                      id="cfgEmailSmtp"
+                      name="EMAIL_SMTP"
+                      type="text"
+                      class="form-input"
+                      placeholder="smtp.example.com"
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cfgEmailPort">SMTP Port</label>
+                    <input
+                      id="cfgEmailPort"
+                      name="EMAIL_PORT"
+                      type="text"
+                      class="form-input"
+                      placeholder="465"
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cfgEmailAuth">Auth Account</label>
+                    <input
+                      id="cfgEmailAuth"
+                      name="EMAIL_AUTH"
+                      type="text"
+                      class="form-input"
+                      placeholder="notifications@example.com or api_token"
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cfgEmailSender">Sender</label>
+                    <input
+                      id="cfgEmailSender"
+                      name="EMAIL_SENDER"
+                      type="text"
+                      class="form-input"
+                      placeholder="XSI <noreply@example.com>"
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label" for="cfgEmailPass">Email Password</label>
+                    <input
+                      id="cfgEmailPass"
+                      name="EMAIL_PASS"
+                      type="password"
+                      class="form-input"
+                      placeholder="••••••••••••••••"
+                    />
+                  </div>
+
+                </div>
+              </div>
+
+              <div class="config-section">
+                <h3 class="section-title">Mapping Configuration</h3>
+                <div class="form-group">
+                  <label class="form-label" for="cfgModelMapper">System Model Mapping</label>
+                  <textarea
+                    id="cfgModelMapper"
+                    name="MODEL_MAPPER"
+                    class="form-input"
+                    rows="4"
+                    placeholder="gpt-3.5*=gpt-6-luna,gpt-4=gpt-6.2-sol"
+                  ></textarea>
+                  <small class="form-hint"
+                    >Format: original_model=target_model, comma-separated (e.g.,
+                    gpt-3.5*=gpt-6-luna maps any gpt-3.5 request to
+                    gpt-6-luna)</small
+                  >
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="cfgLevelMapper">System Model Group</label>
+                  <textarea
+                    id="cfgLevelMapper"
+                    name="LEVEL_MAPPER"
+                    class="form-input"
+                    rows="4"
+                    placeholder="gpt*=1,text*=1,claude*=2,doubao*=3"
+                  ></textarea>
+                  <small class="form-hint"
+                    >Format: model=group_number, comma-separated (e.g., gpt
+                    models are handled by provider group 1, claude models by
+                    group 2)</small
+                  >
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="cfgSwitchOver">Model Group Failover</label>
+                  <textarea
+                    id="cfgSwitchOver"
+                    name="SWITCH_OVER"
+                    class="form-input"
+                    rows="3"
+                    placeholder="1=10,2=20"
+                  ></textarea>
+                  <small class="form-hint"
+                    >Format: primary_group=backup_group, comma-separated (When a
+                    primary group has > 5 errors in 1 min, it fails over to the
+                    backup group, and switches back after 60 mins)</small
+                  >
+                </div>
+
+                <div class="form-group hidden" data-sticky-levels-group>
+                  <label class="form-label" for="cfgStickyLevels">Sticky Scheduling Levels</label>
+                  <textarea
+                    id="cfgStickyLevels"
+                    name="STICKY_LEVELS"
+                    class="form-input"
+                    rows="3"
+                    placeholder="3,7,11"
+                  ></textarea>
+                  <small class="form-hint"
+                    >Enter target Levels (comma/space separated). These Levels
+                    are highlighted in orange in the model service list.</small
+                  >
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="cfgModelFailover">Model Mapping Failover</label>
+                  <textarea
+                    id="cfgModelFailover"
+                    name="MODEL_FAILOVER"
+                    class="form-input"
+                    rows="3"
+                    placeholder="claude-opus-5-5=gpt-6.2-astra,claude*=gpt-6.2-sol"
+                  ></textarea>
+                  <small class="form-hint"
+                    >Format: primary_model=backup_model, wildcard supported (e.g.,
+                    claude*=gpt-6.2-sol). When a model fails 5 times in 1 minute and no
+                    group failover applies, requests are temporarily remapped to the
+                    backup model and will auto-restore after 60 mins.</small
+                  >
+                </div>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                  <svg
+                    class="w-5 h-5 mr-2"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M5 13l4 4L19 7"
+                    ></path>
+                  </svg>
+                  Save Configuration
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div id="revenueTab" class="tab-content hidden">
+          <div class="content-card">
+            <div class="revenue-header">
+              <div>
+                <h2 class="card-title">Revenue Analytics</h2>
+              </div>
+              <div class="revenue-meta" id="revenueMeta">
+                Data source: payment gateway
+              </div>
+            </div>
+
+            <div class="revenue-toolbar" id="revenueSection">
+              <div class="revenue-toolbar-top">
+                <div class="chart-controls revenue-range-presets">
+                  <button class="chart-type-btn" data-revenue-preset="yesterday">Yesterday</button>
+                  <button class="chart-type-btn" data-revenue-days="7">7 Days</button>
+                  <button class="chart-type-btn active" data-revenue-preset="current-month">This Month</button>
+                  <button class="chart-type-btn" data-revenue-preset="previous-month">Last Month</button>
+                  <button class="chart-type-btn" data-revenue-days="90">90 Days</button>
+                  <button class="chart-type-btn" data-revenue-days="365">1 Year</button>
+                  <button class="chart-type-btn" data-revenue-days="1096">3 Years</button>
+                </div>
+                <div class="form-group revenue-tenant-field hidden" id="revenueTenantField">
+                  <select id="revenueTenantScope" class="form-input">
+                    <option value="all">All Stores</option>
+                    <option value="official" selected>Official Store</option>
+                  </select>
+                </div>
+                <div class="form-actions revenue-toolbar-actions">
+                  <button id="refreshRevenueStats" class="btn-outline">
+                    Refresh
+                  </button>
+                </div>
+              </div>
+
+              <div class="revenue-date-row">
+                <div class="form-group revenue-date-field">
+                  <label class="form-label" for="revenueStartDate">Start Date</label>
+                  <input
+                    id="revenueStartDate"
+                    type="date"
+                    class="form-input"
+                  />
+                </div>
+                <div class="form-group revenue-date-field">
+                  <label class="form-label" for="revenueEndDate">End Date</label>
+                  <input
+                    id="revenueEndDate"
+                    type="date"
+                    class="form-input"
+                  />
+                </div>
+                <div class="form-actions revenue-date-actions">
+                  <button id="applyRevenueDateRange" class="btn-primary">
+                    Apply Range
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="revenue-settlement-summary" aria-live="polite">
+              <div class="revenue-settlement-heading">
+                <h3 id="revenueSettlementTitle">Range Revenue Summary</h3>
+                <p id="revenueSettlementRange">Range: This month</p>
+              </div>
+              <div class="revenue-settlement-metrics">
+                <div class="revenue-settlement-metric">
+                  <span>Distributable Net</span>
+                  <strong id="revenueSettlementNet">¥0.00</strong>
+                </div>
+                <div class="revenue-settlement-metric">
+                  <span>Gross Payments</span>
+                  <strong id="revenueSettlementGross">¥0.00</strong>
+                </div>
+                <div class="revenue-settlement-metric">
+                  <span>Refunds</span>
+                  <strong id="revenueSettlementRefund">¥0.00</strong>
+                </div>
+                <div class="revenue-settlement-metric">
+                  <span>Paid Orders</span>
+                  <strong id="revenueSettlementOrders">0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="provider-stats-cards revenue-stats-cards">
+              <div class="stat-card">
+                <div class="stat-icon bg-green-100 text-green-600">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <p class="stat-label">Today's Net Revenue</p>
+                  <p class="stat-value" id="revenueTodayNet">¥0.00</p>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon bg-blue-100 text-blue-600">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a5 5 0 00-10 0v2m-2 0h14l1 11H4L5 9z"></path>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <p class="stat-label">Gross Payments</p>
+                  <p class="stat-value" id="revenueRangeGross">¥0.00</p>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon bg-orange-100 text-orange-600">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H6a2 2 0 00-2 2v7a2 2 0 002 2h8a2 2 0 002-2v-2M8 7l3-3m-3 3l3 3m-3-3h7"></path>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <p class="stat-label">Refunds</p>
+                  <p class="stat-value" id="revenueRangeRefund">¥0.00</p>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon bg-cyan-100 text-cyan-600">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 17l6-6 4 4 6-8m0 0h-5m5 0v5"></path>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <p class="stat-label">Net Revenue</p>
+                  <p class="stat-value" id="revenueRangeNet">¥0.00</p>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon bg-purple-100 text-purple-600">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 4h10l1 2h1a1 1 0 011 1v2a1 1 0 01-1 1h-1v8a2 2 0 01-2 2H7a2 2 0 01-2-2v-8H4a1 1 0 01-1-1V7a1 1 0 011-1h1l1-2zm1 6h8m-8 4h5"></path>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <p class="stat-label">Paid Orders</p>
+                  <p class="stat-value" id="revenuePaidOrders">0</p>
+                </div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-icon bg-pink-100 text-pink-600">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h4l3-7 4 18 3-11h4"></path>
+                  </svg>
+                </div>
+                <div class="stat-content">
+                  <p class="stat-label">Average Order Value</p>
+                  <p class="stat-value" id="revenueAverageOrder">¥0.00</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="daily-stats-container revenue-trend-card">
+              <div class="table-header-row">
+                <h3 class="table-title">Revenue Trend</h3>
+                <div class="chart-controls" id="revenueTrendMetricControls">
+                  <button class="chart-type-btn active" data-revenue-metric="net">Net</button>
+                  <button class="chart-type-btn" data-revenue-metric="gross">Gross</button>
+                  <button class="chart-type-btn" data-revenue-metric="refund">Refunds</button>
+                  <button class="chart-type-btn" data-revenue-metric="orders">Orders</button>
+                </div>
+              </div>
+              <div class="chart-container revenue-chart-container">
+                <canvas id="revenueTrendChart"></canvas>
+              </div>
+            </div>
+
+            <div class="revenue-breakdown-grid">
+              <div class="daily-stats-container">
+                <h3 class="table-title">Product Type Distribution</h3>
+                <div class="chart-container revenue-chart-container revenue-chart-container--compact">
+                  <canvas id="revenueKindChart"></canvas>
+                </div>
+              </div>
+              <div class="daily-stats-container">
+                <h3 class="table-title">Payment Method Distribution</h3>
+                <div class="chart-container revenue-chart-container revenue-chart-container--compact">
+                  <canvas id="revenuePayMethodChart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <div class="daily-stats-container">
+              <div class="table-header-row">
+                <h3 class="table-title">Today's Orders</h3>
+                <div class="revenue-inline-note">
+                  Top 100 by latest purchase time
+                </div>
+              </div>
+              <div class="table-container" role="region" aria-label="Today's orders table, horizontally scrollable" tabindex="0">
+                <table id="revenueTodayOrderTable" class="data-table">
+                  <thead class="table-header">
+                    <tr>
+                      <th>Paid At</th>
+                      <th>User</th>
+                      <th>Tenant</th>
+                      <th>Order No.</th>
+                      <th>Product</th>
+                      <th>Amount</th>
+                      <th>Method</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="daily-stats-container">
+              <div class="table-header-row">
+                <h3 class="table-title">Payment Ranking</h3>
+                <div class="revenue-inline-note">
+                  Top 100 by net paid amount
+                </div>
+              </div>
+              <div class="table-container" role="region" aria-label="Payment ranking table, horizontally scrollable" tabindex="0">
+                <table id="revenueUserTable" class="data-table">
+                  <thead class="table-header">
+                    <tr>
+                      <th>Rank</th>
+                      <th>User</th>
+                      <th>Tenant</th>
+                      <th>Gross Paid</th>
+                      <th>Refund</th>
+                      <th>Net Paid</th>
+                      <th>Orders</th>
+                      <th>AOV</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="daily-stats-container">
+              <div class="table-header-row">
+                <h3 class="table-title">Daily Revenue Detail</h3>
+                <div class="revenue-inline-note">
+                  Refunds are counted by successful refund time
+                </div>
+              </div>
+              <div class="table-container" role="region" aria-label="Daily revenue detail table, horizontally scrollable" tabindex="0">
+                <table id="revenueDailyTable" class="data-table">
+                  <thead class="table-header">
+                    <tr>
+                      <th>Date</th>
+                      <th>Gross</th>
+                      <th>Refunds</th>
+                      <th>Net</th>
+                      <th>Paid Orders</th>
+                      <th>Refunded Orders</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="daily-stats-container">
+              <div class="table-header-row">
+                <h3 class="table-title">Product Revenue Distribution</h3>
+                <div class="revenue-inline-note" id="revenueBreakdownSummary">
+                  Based on immutable product snapshots
+                </div>
+              </div>
+              <div class="table-container" role="region" aria-label="Product revenue distribution table, horizontally scrollable" tabindex="0">
+                <table id="revenueProductTable" class="data-table">
+                  <thead class="table-header">
+                    <tr>
+                      <th>Type</th>
+                      <th>Product</th>
+                      <th>Gross</th>
+                      <th>Refunds</th>
+                      <th>Net</th>
+                      <th>Paid Orders</th>
+                      <th>Refunded Orders</th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="newsTab" class="tab-content hidden">
+          <div class="news-create-card">
+            <div class="news-card-header">
+              <svg
+                class="w-6 h-6 text-primary"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"
+                ></path>
+              </svg>
+              <h2 class="news-card-title">Create New Broadcast</h2>
+            </div>
+            <form id="newsForm" class="news-form">
+              <div class="form-group">
+                <label class="form-label" for="newsTitle">Title (Optional)</label>
+                <input
+                  id="newsTitle"
+                  name="title"
+                  type="text"
+                  class="form-input"
+                  placeholder="Enter broadcast title"
+                  maxlength="100"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="newsTargetId">Target ID (Optional)</label>
+                <input
+                  id="newsTargetId"
+                  name="target_id"
+                  type="text"
+                  class="form-input"
+                  placeholder="Enter user ID for targeted notification, leave blank for group broadcast"
+                  maxlength="50"
+                />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label required" for="newsContent">Content</label>
+                <textarea
+                  id="newsContent"
+                  name="content"
+                  required
+                  class="form-input"
+                  rows="4"
+                  placeholder="Enter broadcast content"
+                  maxlength="1000"
+                ></textarea>
+              </div>
+
+              <div class="form-actions">
+                <button type="submit" class="btn-primary">
+                  <svg
+                    class="w-5 h-5 mr-2"
+                    fill="none"
+                    stroke="currentColor"
+                    viewBox="0 0 24 24"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      stroke-width="2"
+                      d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
+                    ></path>
+                  </svg>
+                  Send Broadcast
+                </button>
+              </div>
+            </form>
+          </div>
+          <div class="news-history-card">
+            <div class="news-history-header">
+              <h3 class="news-history-title">Recent Broadcasts</h3>
+              <button type="button" class="btn-outline news-history-clear" id="newsHistoryClear">
+                Clear
+              </button>
+            </div>
+            <div id="newsHistoryList" class="news-history-list">
+              <div class="news-history-empty">No local records</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="logsTab" class="tab-content hidden">
+          <div class="logs-container">
+            <div class="logs-header">
+              <h2 class="logs-title">Operation Logs</h2>
+            </div>
+
+            <div class="logs-table-container" role="region" aria-label="Operation logs table, horizontally scrollable" tabindex="0">
+              <table id="logsTable" class="data-table logs-table">
+                <thead class="table-header">
+                  <tr>
+                    <th>Time</th>
+                    <th>Action</th>
+                    <th>Target</th>
+                    <th>Details</th>
+                    <th>IP</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+
+            <div id="logsLoading" class="logs-loading hidden">
+              <div class="loading-spinner">
+                <svg class="spinner-icon" viewBox="0 0 50 50">
+                  <circle
+                    class="spinner-circle"
+                    cx="25"
+                    cy="25"
+                    r="20"
+                    fill="none"
+                    stroke-width="5"
+                  ></circle>
+                </svg>
+              </div>
+              <p>Loading logs...</p>
+            </div>
+
+            <div id="noLogs" class="no-logs hidden">
+              <svg
+                class="w-16 h-16 text-gray-400 mx-auto mb-4"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                ></path>
+              </svg>
+              <p class="text-gray-500">No operation logs found</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="resultModalTitle">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="resultModalTitle" class="modal-title">Operation Result</h3>
+          <button id="closeModal" class="modal-close" type="button" aria-label="Close operation result">
+            <svg
+              class="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <pre id="resultContent" class="result-content"></pre>
+        </div>
+      </div>
+    </div>
+
+    <div id="confirmModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="confirmTitle" class="modal-title">Confirm Action</h3>
+          <button id="confirmCloseButton" class="modal-close" type="button" aria-label="Close confirmation dialog">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <p id="confirmMessage" class="modal-message"></p>
+        </div>
+        <div class="modal-actions">
+          <button id="confirmCancelButton" type="button" class="btn-outline">Cancel</button>
+          <button id="confirmOkButton" type="button" class="btn-danger">Confirm</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="editKeyModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="editKeyModalTitle">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 id="editKeyModalTitle" class="modal-title">Edit Provider Key</h3>
+          <button class="modal-close" type="button" aria-label="Close Provider Key editor">
+            <svg
+              class="w-6 h-6"
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
+              aria-hidden="true"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M6 18L18 6M6 6l12 12"
+              ></path>
+            </svg>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form id="editKeyForm" class="form-vertical" novalidate></form>
+        </div>
+      </div>
+    </div>
+    <script src="/en/config.js"></script>
+    <script>
+      // The first API call cannot start before script.js has run. Open the
+      // connection to the API meanwhile; the origin is the one setupAPIConfig() uses.
+      (({ XAI_API } = {}) => {
+        const api = String(XAI_API || "").trim();
+        const base = !api
+          ? `${location.protocol}//api.${location.hostname.split(".").slice(-2).join(".")}`
+          : /^[a-z][a-z0-9+\-.]*:\/\//i.test(api)
+            ? api
+            : `${location.protocol}//${api.replace(/^\/\//, "")}`;
+        try {
+          const hint = document.createElement("link");
+          hint.rel = "preconnect";
+          hint.href = new URL(base).origin;
+          hint.crossOrigin = "anonymous";
+          document.head.append(hint);
+        } catch {}
+      })(window.RUNTIME_CONFIG);
+    </script>
+    <script src="/assets/runtime-brand.js?v=3bfa5e0eab"></script>
+    <script src="/en/script.js?v=c643acdc2d"></script>
+  </body>
+</html>

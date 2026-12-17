@@ -1,0 +1,430 @@
+{
+	"ChatPricing": {
+		"glm-5.4": {
+			"CachedText": 2,
+			"InputText": 8,
+			"OutputText": 28,
+			"Rates": 1
+		},
+		"glm-5.3": {
+			"CachedText": 2,
+			"InputText": 8,
+			"OutputText": 28,
+			"Rates": 1
+		},
+		"glm-5.3-flash": {
+			"CachedText": 0.23,
+			"InputText": 0.8,
+			"OutputText": 2.8,
+			"Rates": 1
+		},
+		"gpt-5.6-sol": {
+			"CacheWrite": 5,
+			"CachedText": 0.4,
+			"InputText": 4,
+			"OutputText": 20.0,
+			"FastTokenMultiplier": 1.5,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 272000,
+					"CacheWrite": 10,
+					"CachedText": 0.8,
+					"InputText": 8,
+					"OutputText": 30
+				}
+			]
+		},
+		"gpt-5.6-terra": {
+			"CacheWrite": 2.5,
+			"CachedText": 0.2,
+			"InputText": 2,
+			"OutputText": 12.0,
+			"FastTokenMultiplier": 1.5,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 272000,
+					"CacheWrite": 5,
+					"CachedText": 0.4,
+					"InputText": 4,
+					"OutputText": 18
+				}
+			]
+		},
+		"gpt-5.6-luna": {
+			"CacheWrite": 0.25,
+			"CachedText": 0.02,
+			"InputText": 0.2,
+			"OutputText": 1.2,
+			"FastTokenMultiplier": 1.5,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 272000,
+					"CacheWrite": 0.5,
+					"CachedText": 0.04,
+					"InputText": 0.4,
+					"OutputText": 1.8
+				}
+			]
+		},
+		"gpt-6-astra": {
+			"CacheWrite": 12.5,
+			"CachedText": 1,
+			"InputText": 10,
+			"OutputText": 50,
+			"FastTokenMultiplier": 2,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 272000,
+					"CachedText": 2,
+					"InputText": 20,
+					"OutputText": 75,
+					"CacheWrite": 25
+				}
+			]
+		},
+		"gpt-6.2-astra": {
+			"CacheWrite": 10,
+			"CachedText": 0.4,
+			"InputText": 8,
+			"OutputText": 40,
+			"FastTokenMultiplier": 2,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 272000,
+					"CacheWrite": 20,
+					"CachedText": 0.8,
+					"InputText": 16,
+					"OutputText": 60
+				}
+			]
+		},
+		"gpt-6.3-astra": {
+			"CacheWrite": 10,
+			"CachedText": 0.4,
+			"InputText": 8,
+			"OutputText": 40,
+			"FastTokenMultiplier": 2,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 272000,
+					"CacheWrite": 20,
+					"CachedText": 0.8,
+					"InputText": 16,
+					"OutputText": 60
+				}
+			]
+		},
+		"gpt-6-sol": {
+			"CacheWrite": 2.5,
+			"CachedText": 0.2,
+			"InputText": 2,
+			"OutputText": 10,
+			"FastTokenMultiplier": 2,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 272000,
+					"CacheWrite": 5,
+					"CachedText": 0.4,
+					"InputText": 4,
+					"OutputText": 15
+				}
+			]
+		},
+		"gpt-6.1-sol": {
+			"CacheWrite": 2.5,
+			"CachedText": 0.1,
+			"InputText": 2,
+			"OutputText": 10,
+			"FastTokenMultiplier": 2,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 272000,
+					"CacheWrite": 5,
+					"CachedText": 0.2,
+					"InputText": 4,
+					"OutputText": 15
+				}
+			]
+		},
+		"gpt-6.2-sol": {
+			"CacheWrite": 2.5,
+			"CachedText": 0.1,
+			"InputText": 2,
+			"OutputText": 10,
+			"FastTokenMultiplier": 2,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 272000,
+					"CacheWrite": 5,
+					"CachedText": 0.2,
+					"InputText": 4,
+					"OutputText": 15
+				}
+			]
+		},
+		"gpt-6.1-terra": {
+			"CacheWrite": 1.25,
+			"CachedText": 0.05,
+			"InputText": 1,
+			"OutputText": 5,
+			"FastTokenMultiplier": 2,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 272000,
+					"CacheWrite": 2.5,
+					"CachedText": 0.1,
+					"InputText": 2,
+					"OutputText": 7.5
+				}
+			]
+		},
+		"gpt-6-luna": {
+			"CacheWrite": 0.125,
+			"CachedText": 0.01,
+			"InputText": 0.1,
+			"OutputText": 0.5,
+			"FastTokenMultiplier": 2,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 272000,
+					"CacheWrite": 0.25,
+					"CachedText": 0.02,
+					"InputText": 0.2,
+					"OutputText": 0.75
+				}
+			]
+		},
+		"omni-moderation-latest": {
+			"InputText": 0,
+			"OutputText": 0,
+			"Rates": 7
+		},
+		"text-embedding-3-large": {
+			"InputText": 0.13,
+			"OutputText": 0,
+			"Rates": 7
+		},
+		"text-embedding-3-small": {
+			"InputText": 0.02,
+			"OutputText": 0,
+			"Rates": 7
+		},
+		"claude-fable-5-2": {
+			"CacheWrite": 16,
+			"CachedText": 0.2,
+			"InputText": 8,
+			"OutputText": 40,
+			"InputImage": 0.0128,
+			"Query": 0.01,
+			"FastTokenMultiplier": 2,
+			"Rates": 7
+		},
+		"claude-opus-5-5": {
+			"CacheWrite": 8,
+			"CachedText": 0.2,
+			"InputText": 4,
+			"OutputText": 20,
+			"InputImage": 0.0064,
+			"Query": 0.01,
+			"FastTokenMultiplier": 2,
+			"Rates": 7
+		},
+		"claude-sonnet-5-5": {
+			"CacheWrite": 4,
+			"CachedText": 0.2,
+			"InputText": 2,
+			"OutputText": 10,
+			"InputImage": 0.0032,
+			"Query": 0.01,
+			"Rates": 7
+		},
+		"claude-haiku-5-5": {
+			"CacheWrite": 0.2,
+			"CachedText": 0.01,
+			"InputText": 0.1,
+			"OutputText": 0.5,
+			"InputImage": 0.1,
+			"Query": 0.01,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 100000,
+					"CacheWrite": 1,
+					"CachedText": 0.05,
+					"InputText": 0.5,
+					"OutputText": 2.5,
+					"InputImage": 0.5
+				}
+			]
+		},
+		"grok-4.7": {
+			"CachedText": 0.5,
+			"CachedImage": 0.5,
+			"InputText": 2,
+			"InputImage": 2,
+			"ReasonText": 6,
+			"OutputText": 6,
+			"Query": 0.005,
+			"Find": 0.0025,
+			"Rates": 7,
+			"ContextTiers": [
+				{
+					"InputThreshold": 200000,
+					"CachedText": 1,
+					"CachedImage": 1,
+					"InputText": 4,
+					"InputImage": 4,
+					"ReasonText": 12,
+					"OutputText": 12
+				}
+			]
+		},
+		"deepseek-flash": {
+			"CachedText": 0.04,
+			"InputText": 2,
+			"OutputText": 8,
+			"Query": 0.005,
+			"Rates": 1
+		},
+		"deepseek-search": {
+			"Query": 0.005,
+			"Rates": 1
+		},
+		"deepseek-fetch": {
+			"Query": 0.005,
+			"Rates": 1
+		},
+		"deepseek-ocr": {
+			"Page": 0.0015,
+			"Rates": 1
+		},
+		"deepseek-files": {
+			"Page": 0.0015,
+			"Rates": 1
+		},
+		"kimi-k3": {
+			"CachedText": 2,
+			"CachedImage": 2,
+			"InputText": 20,
+			"InputImage": 20,
+			"OutputText": 100,
+			"Rates": 1
+		},
+		"kimi-k3.1-pro": {
+			"CacheWrite": 13,
+			"CachedText": 1.3,
+			"CachedImage": 1.3,
+			"InputText": 13,
+			"InputImage": 13,
+			"OutputText": 68,
+			"Rates": 1
+		},
+		"doubao-seed-evolving": {
+			"InputText": 6,
+			"CachedText": 1.2,
+			"OutputText": 30,
+			"Rates": 1
+		},
+		"gpt-image-2": {
+			"CachedText": 1.25,
+			"CachedImage": 2,
+			"InputText": 5,
+			"InputImage": 8,
+			"OutputImage": 30,
+			"Rates": 7
+		},
+		"gpt-image-2.6-sunburst": {
+			"CachedText": 1.25,
+			"CachedImage": 2,
+			"InputText": 5,
+			"InputImage": 8,
+			"OutputImage": 30,
+			"Rates": 7
+		},
+		"gpt-image-2.6-flare": {
+			"CachedText": 1.25,
+			"CachedImage": 2,
+			"InputText": 5,
+			"InputImage": 8,
+			"OutputImage": 30,
+			"Rates": 7
+		}
+	},
+	"FineTuningPricing": {},
+	"AudioPricing": {
+		"gpt-live-1.1": {
+			"Unit": "per_minute",
+			"Input": 0.05,
+			"Rates": 7
+		},
+		"deepseek-tts": {
+			"Input": 300,
+			"Rates": 1
+		},
+		"deepseek-asr": {
+			"Unit": "per_minute",
+			"Input": 0.013,
+			"Rates": 1
+		}
+	},
+	"ImgPricing": {
+		"doubao-seedream-4-5": {
+			"Call": 0.2,
+			"Rates": 1,
+			"Sizes": {}
+		},
+		"grok-imagine-image-quality": {
+			"InputImage": 0.01,
+			"Call": 0,
+			"Rates": 7,
+			"Sizes": {
+				"1k": 0.05,
+				"2k": 0.07
+			}
+		}
+	},
+	"VideoPricing": {
+		"grok-imagine-video": {
+			"InputImage": 0.002,
+			"Rates": 7,
+			"Resolutions": {
+				"480p": 0.05,
+				"720p": 0.07
+			}
+		},
+		"grok-imagine-video-1.5": {
+			"InputImage": 0.01,
+			"Rates": 7,
+			"Resolutions": {
+				"480p": 0.08,
+				"720p": 0.14,
+				"1080p": 0.25
+			}
+		}
+	},
+	"RerankPricing": {
+		"qwen3-rerank": {
+			"Input": 0.5,
+			"InputText": 0.5,
+			"Rates": 1
+		},
+		"qwen3-vl-rerank": {
+			"Input": 1.8,
+			"InputText": 0.7,
+			"InputImage": 1.8,
+			"Rates": 1
+		}
+	},
+	"CallPricing": {}
+}

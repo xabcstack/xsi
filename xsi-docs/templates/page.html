@@ -1,0 +1,45 @@
+{# Default page.html template #}
+
+{% extends "base.html" %}
+
+{% block seo %}
+  {{ super() }}
+{% endblock seo %}
+  
+{% block body %}
+  {% if page.extra.class %}
+    {% set page_class = page.extra.class %}
+  {% else %}
+    {% set page_class = "page single" %}
+  {% endif %}
+{% endblock body %}
+
+{% block content %}
+<div class="wrap container" role="document">
+  <div class="content">
+    <div class="row justify-content-center">
+      <div class="page-column{% if page.extra.wide %} page-column--wide{% endif %}">
+        <article>
+          <div class="page-header">
+            <h1>{{ page.title }}</h1>
+          </div>
+          {% if page.extra.terms %}
+          <div class="infobox infobox-terms">
+            {% if page.lang and page.lang == "en" %}
+              <strong>Key terms on this page:</strong>
+            {% else %}
+              <strong>本页涉及术语：</strong>
+            {% endif %}
+            {% for t in page.extra.terms %}
+              <a href="{{ get_url(path='docs/concepts/terminology/', trailing_slash=true, lang=lang) | safe }}" class="badge bg-light term-badge">{{ t }}</a>
+            {% endfor %}
+          </div>
+          {% endif %}
+          {% if page.extra.lead %}<p class="lead">{{ page.extra.lead }}</p>{% endif %}
+          {{ page.content | replace(from="<table>", to='<div class="table-wrap"><table>') | replace(from="</table>", to="</table></div>") | safe }}
+        </article>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

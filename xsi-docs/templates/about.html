@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block seo %}
+  {{ super() }}
+{% endblock seo %}
+
+{% block body %}
+  {% set page_class = "about-minimal" %}
+{% endblock body %}
+
+{% block content %}
+{% set locale = "" if lang == "zh" else "en/" %}
+{% set query = "" if lang == "zh" else "?lang=en" %}
+{% set enterprise = config.extra.router.enterprise_url | default(value="") %}
+{% set hero_metrics = [
+  "20+|20+|模型服务商|LLM Providers",
+  "3000亿/日|300B/day|Tokens处理|Tokens processed",
+  "5年+|5y+|工程打磨|Years of Hardening"
+] %}
+{% set product_tags = [
+  "XSI Router|https://xsirouter.com/" ~ locale,
+  "XSI Control|https://xsicontrol.com/" ~ locale,
+  "XAI Router|https://xairouter.com/" ~ locale,
+  "XABCloud|https://xabcloud.com/" ~ query,
+  "News|https://xabcnews.com/" ~ query,
+  "XAI Worker|https://xaiworker.com"
+] %}
+
+<div class="wrap" role="document">
+  <section class="container-fluid about-header">
+    <h1>{{ section.title | default(value="XABC Labs") }}</h1>
+    {% if section.description %}
+      <p class="brand-subtitle">{{ section.description }}</p>
+    {% endif %}
+    <div class="about-hero-meta">
+      {% for metric in hero_metrics %}
+        {% set parts = metric | split(pat="|") %}
+        <div class="about-metric">
+          <span class="metric-value">{% if lang == "zh" %}{{ parts[0] }}{% else %}{{ parts[1] }}{% endif %}</span>
+          <span class="metric-label">{% if lang == "zh" %}{{ parts[2] }}{% else %}{{ parts[3] }}{% endif %}</span>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="container-fluid about-main">
+    <div class="about-layout">
+      <article class="about-article">
+        {{ section.content | safe }}
+      </article>
+
+      <aside class="about-aside">
+        <div class="about-card">
+          <h3>{% if lang == "zh" %}核心使命{% else %}Mission{% endif %}</h3>
+          <ul class="about-list">
+            <li>{% if lang == "zh" %}构建开放共赢的 AI 生态基础设施{% else %}Build open, win-win AI ecosystem infrastructure.{% endif %}</li>
+            <li>{% if lang == "zh" %}打造最适合虚拟人成长的沃土良田{% else %}Create fertile ground for virtual beings.{% endif %}</li>
+            <li>{% if lang == "zh" %}推动成立 AATO (AI Agent Trade Organization){% else %}Pioneer the creation of AATO (AI Agent Trade Organization){% endif %}</li>
+          </ul>
+        </div>
+
+        <div class="about-card">
+          <h3>{% if lang == "zh" %}产品矩阵{% else %}Product Stack{% endif %}</h3>
+          <div class="tag-grid">
+            {% for tag in product_tags %}
+              {% set parts = tag | split(pat="|") %}
+              <a class="about-pill" href="{{ parts[1] }}" target="_blank" rel="noopener">
+                {{ parts[0] }}
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="about-card about-api-card">
+          <h3>{% if lang == "zh" %}账号与 API 双站{% else %}Independent Accounts & APIs{% endif %}</h3>
+          <p class="about-api-copy">
+            {% if lang == "zh" %}
+              XAI Router 与 YAI Router 是同源架构下的兄弟站点，官网内容保持一致，但账号系统、服务入口与核心 API 分别独立运行。
+            {% else %}
+              XAI Router and YAI Router are sibling sites built on the same architecture. They present the same website content, while their account systems, service entrypoints, and core APIs run independently.
+            {% endif %}
+          </p>
+          <div class="about-api-grid">
+            <article class="about-api-item">
+              <h4>XAI Router</h4>
+              <p>
+                <span>{% if lang == "zh" %}账号系统{% else %}Account{% endif %}</span>
+                <strong>{% if lang == "zh" %}完全独立{% else %}Fully independent{% endif %}</strong>
+              </p>
+              <p>
+                <span>{% if lang == "zh" %}服务入口{% else %}Entry{% endif %}</span>
+                <a href="https://m.xairouter.com/{{ locale }}" target="_blank" rel="noopener">m.xairouter.com</a>
+              </p>
+              <p>
+                <span>{% if lang == "zh" %}核心 API{% else %}Core API{% endif %}</span>
+                <a href="https://api.xairouter.com" target="_blank" rel="noopener">api.xairouter.com</a>
+              </p>
+            </article>
+            <article class="about-api-item">
+              <h4>YAI Router</h4>
+              <p>
+                <span>{% if lang == "zh" %}账号系统{% else %}Account{% endif %}</span>
+                <strong>{% if lang == "zh" %}完全独立{% else %}Fully independent{% endif %}</strong>
+              </p>
+              <p>
+                <span>{% if lang == "zh" %}服务入口{% else %}Entry{% endif %}</span>
+                <a href="https://m.yairouter.com/{{ locale }}" target="_blank" rel="noopener">m.yairouter.com</a>
+              </p>
+              <p>
+                <span>{% if lang == "zh" %}核心 API{% else %}Core API{% endif %}</span>
+                <a href="https://api.yairouter.com" target="_blank" rel="noopener">api.yairouter.com</a>
+              </p>
+            </article>
+          </div>
+          <p class="about-api-note">
+            {% if lang == "zh" %}
+              两站账号、API Key 与额度需分别管理；企业可按需配置主备接入、双入口接入或业务连续性方案。
+            {% else %}
+              Accounts, API keys, and credits are managed separately on each site; enterprise teams can configure primary/backup access, dual-endpoint access, or continuity plans.
+            {% endif %}
+          </p>
+        </div>
+
+        <div class="about-card">
+          <h3>{% if lang == "zh" %}演进时间线{% else %}Timeline{% endif %}</h3>
+          <ul class="about-timeline">
+            <li>
+              <span class="timeline-time">2022</span>
+              <span class="timeline-label">{% if lang == "zh" %}XAI Router 公测上线，打磨统一路由底座{% else %}XAI Router public beta launched and hardened the routing foundation.{% endif %}</span>
+            </li>
+            <li>
+              <span class="timeline-time">2024</span>
+              <span class="timeline-label">{% if lang == "zh" %}XSI Control 公测上线，扩展到 BYOK 资源治理{% else %}XSI Control launched beta for BYOK resource governance.{% endif %}</span>
+            </li>
+            <li>
+              <span class="timeline-time">2025</span>
+              <span class="timeline-label">{% if lang == "zh" %}XAI Router 正式上线，支撑 Codex / Claude / Grok 等专营套餐{% else %}XAI Router reached GA and powered dedicated Codex, Claude and Grok plans.{% endif %}</span>
+            </li>
+            <li>
+              <span class="timeline-time">2026</span>
+              <span class="timeline-label">{% if lang == "zh" %}XSI Router 在线 API 和 XSI Control 托管网关正式面向开发者开放{% else %}The XSI Router API and XSI Control managed gateway launched for developers.{% endif %}</span>
+            </li>
+            <li>
+              <span class="timeline-time">2026</span>
+              <span class="timeline-label">{% if lang == "zh" %}XABCloud 发布，为 Claude Code / Codex 等 AI Agent 提供运行环境{% else %}XABCloud launched runtime environments for AI agents such as Claude Code and Codex.{% endif %}</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="about-card" id="contact-support">
+          <h3>{% if lang == "zh" %}联系与合作{% else %}Contact{% endif %}</h3>
+          <div class="about-contact-grid">
+            <article class="about-contact-item">
+              <h4>{% if lang == "zh" %}企业服务{% else %}Enterprise inquiries{% endif %}</h4>
+              <a class="about-contact-btn" href="{{ enterprise | safe }}/{{ locale }}contact/">
+                {% if lang == "zh" %}进入企业服务{% else %}Open enterprise page{% endif %}
+              </a>
+            </article>
+            <article class="about-contact-item">
+              <h4>{% if lang == "zh" %}海外 Telegram{% else %}Overseas: Telegram{% endif %}</h4>
+              <a class="about-contact-btn" href="https://t.me/xabclabs" target="_blank" rel="noopener noreferrer">
+                {% if lang == "zh" %}加入 @xabclabs{% else %}Join @xabclabs{% endif %}
+              </a>
+            </article>
+            <article class="about-contact-item">
+              <h4>{% if lang == "zh" %}国内技术支持微信{% else %}Mainland China: WeChat{% endif %}</h4>
+              <img
+                class="about-contact-qr"
+                src="{% if lang == 'zh' %}/images/qr-tech-xai-zh.jpg{% else %}/images/qr-tech-xai-en.jpg{% endif %}"
+                alt="{% if lang == 'zh' %}微信技术支持{% else %}Technical support WeChat QR code{% endif %}"
+                width="180"
+                height="180"
+                loading="lazy"
+                decoding="async"
+              >
+            </article>
+          </div>
+          <p class="about-contact-note">{% if lang == "zh" %}企业采购、部署和渠道合作请优先走企业服务入口；技术问题可通过 Telegram 或微信技术支持群联系。{% else %}Use the enterprise page for procurement, deployment, and channel partnerships; use Telegram or WeChat for technical support.{% endif %}</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+{% endblock content %}

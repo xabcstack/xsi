@@ -1,0 +1,32 @@
+<script>
+  (function () {
+    var dark = "dark";
+    var light = "light";
+    var theme = light;
+    var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+
+    try {
+      var stored = localStorage.getItem("theme");
+      if (stored === dark || stored === light) {
+        theme = stored;
+      } else if (prefersDark) {
+        theme = dark;
+      }
+    } catch (error) {
+      if (prefersDark) {
+        theme = dark;
+      }
+    }
+
+    var root = document.documentElement;
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+  })();
+</script>
+<style>
+  html[data-theme="dark"],
+  html[data-theme="dark"] body {
+    background: #212529;
+    color: #dee2e6;
+  }
+</style>

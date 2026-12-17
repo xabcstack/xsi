@@ -1,0 +1,241 @@
+// Diagrams drawn with HTML/CSS instead of box-drawing characters, so that
+// CJK and Latin text stay aligned in every font, theme and viewport.
+
+.xd {
+    margin: 1.5rem 0 2rem;
+    padding: 1.5rem;
+    border: 1px solid var(--xai-border-strong);
+    border-radius: var(--xai-radius-lg);
+    background: var(--xai-surface-muted);
+    color: var(--xai-text);
+    font-size: 0.875rem;
+    line-height: 1.45;
+
+    small {
+        display: block;
+        margin-top: 0.1rem;
+        color: var(--xai-text-muted);
+        font-size: 0.78rem;
+    }
+
+    ol {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li {
+        margin: 0;
+    }
+
+    code {
+        margin: 0;
+        padding: 0 0.15rem;
+        background: none;
+        font-size: 0.8rem;
+    }
+}
+
+.xd-node {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--xai-border-strong);
+    border-radius: var(--xai-radius-md);
+    background: var(--xai-surface);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.xd-arrow,
+.xd-vlink {
+    color: var(--xai-accent);
+    font-size: 1.1rem;
+    line-height: 1;
+    text-align: center;
+}
+
+// Architecture: clients → XSI → upstreams, with storage under XSI.
+.xd-arch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.7fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.xd-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.xd-core {
+    padding: 1rem;
+    border: 1.5px solid var(--xai-accent);
+    border-radius: var(--xai-radius-lg);
+    background: var(--xai-accent-surface);
+    text-align: center;
+
+    > strong {
+        font-size: 1rem;
+    }
+}
+
+.xd-plane {
+    margin-top: 0.5rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--xai-border);
+    border-radius: var(--xai-radius-sm);
+    background: var(--xai-surface);
+    font-size: 0.82rem;
+    text-wrap: balance;
+
+    b {
+        margin-right: 0.4rem;
+    }
+}
+
+.xd-vlink {
+    grid-column: 3;
+}
+
+.xd-store {
+    grid-column: 3;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    align-self: stretch;
+
+    .xd-node {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+}
+
+// Linear flow: steps joined by arrows, wrapping as needed.
+.xd-flow ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.6rem;
+}
+
+.xd-flow li {
+    position: relative;
+    margin-left: 1.75rem;
+    padding: 0.35rem 0.8rem;
+    border: 1px solid var(--xai-border-strong);
+    border-radius: 999px;
+    background: var(--xai-surface);
+    white-space: nowrap;
+
+    &:first-child {
+        margin-left: 0;
+    }
+
+    + li::before {
+        content: "→";
+        position: absolute;
+        left: -1.35rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--xai-accent);
+    }
+
+    &:has(> em) {
+        border-style: dashed;
+        color: var(--xai-text-muted);
+    }
+
+    em {
+        font-style: normal;
+    }
+}
+
+// Numbered steps joined by a vertical line.
+.xd-steps ol {
+    counter-reset: xd-step;
+}
+
+.xd-steps li {
+    position: relative;
+    min-height: 1.75rem;
+    padding: 0.15rem 0 1.1rem 2.75rem;
+    counter-increment: xd-step;
+
+    &::before {
+        content: counter(xd-step);
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.75rem;
+        height: 1.75rem;
+        border-radius: 50%;
+        background: var(--xai-accent);
+        color: #fff;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    &:not(:last-child)::after {
+        content: "";
+        position: absolute;
+        left: 0.875rem;
+        top: 2rem;
+        bottom: 0.25rem;
+        border-left: 1.5px solid var(--xai-border-strong);
+    }
+
+    &:last-child {
+        padding-bottom: 0;
+    }
+}
+
+@media (max-width: 640px) {
+    .xd {
+        padding: 1rem;
+    }
+
+    .xd-arch {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .xd-arch .xd-arrow {
+        transform: rotate(90deg);
+    }
+
+    .xd-store {
+        grid-column: auto;
+    }
+
+    // Storage follows the upstreams on narrow screens; separate it with a
+    // rule instead of an arrow so it does not read as part of the call path.
+    .xd-vlink {
+        grid-column: auto;
+        height: 0;
+        margin: 0.25rem 0;
+        overflow: hidden;
+        border-top: 1px dashed var(--xai-border-strong);
+    }
+
+    .xd-arch .xd-col {
+        flex-flow: row wrap;
+        justify-content: center;
+    }
+
+    .xd-arch .xd-col .xd-node {
+        flex: 1 1 auto;
+    }
+}
+
+.xd-more {
+    border-style: dashed;
+    color: var(--xai-text-muted);
+}
+
+.xd-steps code {
+    padding: 0;
+}

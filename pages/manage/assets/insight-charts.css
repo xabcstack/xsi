@@ -1,0 +1,215 @@
+/**
+ * 洞察子账户图表样式
+ * 保持简洁优雅，与现有系统风格一致
+ */
+
+/* 图表网格布局 - 优化的响应式设计 */
+.insight-charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  margin-bottom: 1.5rem;
+}
+
+/* 图表容器基础样式（仅洞察图表） */
+.insight-charts-grid .chart-container {
+  background: white;
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.3s ease;
+  height: auto;
+  margin-bottom: 0;
+}
+
+.insight-charts-grid .chart-container:hover {
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  transform: translateY(-2px);
+}
+
+/* 图表头部 */
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--gray-200);
+}
+
+.chart-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--gray-800);
+  margin: 0;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 1rem;
+  font-size: 0.875rem;
+}
+
+/* 图表主体 */
+.chart-body {
+  position: relative;
+  height: 300px;
+}
+
+/* 特定图表样式调整 */
+.trend-chart .chart-body {
+  height: 320px;
+}
+
+.distribution-chart .chart-body {
+  height: 280px;
+}
+
+.daily-trend-chart .chart-body {
+  height: 320px;
+}
+
+/* 全宽图表（成本趋势） */
+.trend-chart {
+  grid-column: 1 / -1;
+}
+
+/* 每日趋势统计图全宽 */
+.daily-trend-chart {
+  grid-column: 1 / -1;
+}
+
+/* 响应式设计 - 三层优化 */
+
+/* 大屏幕 (>1280px) - 2列网格，成本趋势全宽，其他图表2x2 */
+@media (min-width: 1281px) {
+  .insight-charts-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .trend-chart {
+    grid-column: 1 / -1;
+  }
+}
+
+/* 中等屏幕 (768px - 1280px) - 单列布局，更流畅 */
+@media (max-width: 1280px) and (min-width: 769px) {
+  .insight-charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .trend-chart {
+    grid-column: 1;
+  }
+
+  /* 中屏适当减小高度 */
+  .chart-body {
+    height: 280px;
+  }
+  .daily-trend-chart .chart-body {
+    height: 300px;
+  }
+}
+
+/* 小屏幕 (≤768px) - 单列布局，紧凑样式 */
+@media (max-width: 768px) {
+  .insight-charts-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .trend-chart {
+    grid-column: 1;
+  }
+
+  .insight-charts-grid .chart-container {
+    padding: 1rem;
+    border-radius: 0.5rem;
+  }
+
+  .chart-body {
+    height: 240px;
+  }
+
+  .trend-chart .chart-body {
+    height: 260px;
+  }
+
+  /* 饼图需要更多垂直空间用于底部图例 */
+  .distribution-chart .chart-body {
+    height: 380px;
+  }
+  .daily-trend-chart .chart-body {
+    height: 280px;
+  }
+
+  .chart-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .chart-title {
+    font-size: 0.9375rem;
+  }
+}
+
+/* 超小屏幕 (≤480px) - 进一步优化 */
+@media (max-width: 480px) {
+  .insight-charts-grid {
+    gap: 0.75rem;
+  }
+
+  .insight-charts-grid .chart-container {
+    padding: 0.875rem;
+  }
+
+  .chart-body {
+    height: 220px;
+  }
+
+  .trend-chart .chart-body {
+    height: 240px;
+  }
+
+  /* 饼图需要更多垂直空间 */
+  .distribution-chart .chart-body {
+    height: 360px;
+  }
+  .daily-trend-chart .chart-body {
+    height: 260px;
+  }
+}
+
+.insight-trend-controls {
+  margin-bottom: 1rem;
+  align-items: center;
+}
+
+.insight-trend-controls .chart-type-btn {
+  line-height: 1;
+}
+
+.insight-trend-controls .chart-type-btn svg {
+  flex-shrink: 0;
+}
+
+/* 图表工具提示样式覆盖 */
+.insight-charts-grid .chart-container canvas {
+  max-width: 100%;
+}
+
+/* 统计卡片网格优化（已存在的部分） */
+.insight-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+/* 确保与现有的 stat-card 样式兼容 */
+.insight-stats .stat-card {
+  min-height: auto;
+}

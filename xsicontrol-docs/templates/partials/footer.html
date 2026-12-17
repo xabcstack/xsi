@@ -1,0 +1,42 @@
+{% set status_url = config.extra.router.status_url %}
+{% set support_email = config.extra.router.support_email %}
+<footer class="footer text-muted">
+	<div class="container">
+		<div class="row">
+			<div class="col-lg-9 order-last order-lg-first">
+				<ul class="list-inline">
+					<li class="list-inline-item">
+						<small>
+							©2022-{{ now() | date(format="%Y") }} · <a href="https://xsirouter.com{% if lang != "zh" %}/{{ lang }}{% endif %}/" class="footer-link-plain">XSI</a> by <a class="white" href="{{ get_url(path='about/', trailing_slash=true, lang=lang) }}" title="杭州悠云软件科技有限公司 (XABC Labs)">XABC Labs</a> <span class="d-none d-sm-inline" aria-hidden="true">|</span><br class="d-sm-none">
+							<span class="d-inline-block">
+								<a href="{{ status_url | safe }}" class="footer-link-plain">{% if lang == "zh" %}服务状态{% else %}Status{% endif %}</a> |
+								<a href="https://v.xabclabs.com" class="footer-link-plain">{% if lang == "zh" %}证书查询{% else %}Certificate Lookup{% endif %}</a> |
+								<a href="mailto:{{ support_email }}" class="footer-link-plain">{% if lang == "zh" %}邮件联系{% else %}Email{% endif %}</a>
+							</span>
+							<a class="footer-page-views" href="{{ get_url(path='stats/', trailing_slash=true, lang=lang) | safe }}" hidden aria-live="polite" aria-atomic="true">
+								<span aria-hidden="true">|</span>
+								<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+									<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+									<circle cx="12" cy="12" r="3" />
+								</svg>
+								<span data-page-views-value></span>
+							</a>
+						</small>
+					</li>
+				</ul>
+			</div>
+			<div class="col-lg-7 order-first order-lg-last text-lg-end">
+				<ul class="list-inline">
+					<li class="list-inline-item"><small><a href="{{ get_url(path='license/', trailing_slash=true, lang=lang) | safe }}" class="footer-link-plain d-inline-block">{% if lang == "zh" %}开源许可与年度授权{% else %}Open Source &amp; Annual License{% endif %}</a></small></li>
+					{% if config.extra.footer.nav %}
+						{% for val in config.extra.footer.nav %}
+						{% set footer_path = val.url | trim_start(pat="/") %}
+						{% set footer_page = get_section(path=footer_path ~ "_index.md", lang=lang) %}
+						<li class="list-inline-item"><small><a href="{{ footer_page.permalink | safe }}">{{ footer_page.title }}</a></small></li>
+						{% endfor %}
+					{% endif %}
+				</ul>
+			</div>
+		</div>
+	</div>
+</footer>

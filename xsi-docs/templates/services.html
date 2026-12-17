@@ -1,0 +1,35 @@
+{# The Services page: one card per service, then the section body. #}
+{% extends "section.html" %}
+
+{% block content %}
+<div class="wrap container" role="document">
+  <div class="content">
+    <div class="row justify-content-center">
+      <div class="page-column page-column--wide">
+        <article>
+          <div class="page-header">
+            <h1>{{ section.title }}</h1>
+            {% if section.extra.lead %}<p class="services-lead">{{ section.extra.lead }}</p>{% endif %}
+          </div>
+          <div class="service-cards">
+            {% for s in section.extra.services %}
+            <section class="service-card">
+              <div class="service-card-head">
+                <h2 class="service-card-name">{{ s.name }}</h2>
+                <span class="service-card-keys">{{ s.keys }}</span>
+              </div>
+              <p class="service-card-serves">{{ s.serves }}</p>
+              <p class="service-card-text">{{ s.text }}</p>
+              <p class="service-card-links">
+                {% for l in s.links %}{% if not loop.first %}<span aria-hidden="true"> · </span>{% endif %}<a href="{{ l.url | safe }}">{{ l.label }}</a>{% endfor %}
+              </p>
+            </section>
+            {% endfor %}
+          </div>
+          {{ section.content | replace(from="<table>", to='<div class="table-wrap"><table>') | replace(from="</table>", to="</table></div>") | safe }}
+        </article>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

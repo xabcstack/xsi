@@ -1,0 +1,16 @@
+name = "xabc"
+description = "Base styles for the XABC Labs documentation sites"
+min_version = "0.22.0"
+
+[extra]
+
+[author]
+name = "XABC Labs"
+homepage = "https://xsirouter.com"
+
+# Derived from AdiDoks, a Zola port of Doks, both MIT licensed.
+# Their notices are kept in LICENSE.adidoks and sass/bootstrap/LICENSE.
+[original]
+author = "Aaran Xu, h-enk"
+homepage = "https://github.com/aaranxu/adidoks"
+repo = "https://github.com/h-enk/doks"

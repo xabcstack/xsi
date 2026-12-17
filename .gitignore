@@ -1,0 +1,8 @@
+# Local deployment configuration and database backups.
+/.env
+/docker-compose.yml
+/backups/
+
+# Local build output (make build / make dist).
+/api/xsi
+/api/dist/

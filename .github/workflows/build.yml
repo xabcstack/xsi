@@ -1,0 +1,503 @@
+name: Test, Build and Publish
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+env:
+  TZ: Asia/Shanghai
+
+permissions:
+  contents: read
+
+concurrency:
+  group: xsi-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  set-env-vars:
+    name: Set Environment Variables
+    runs-on: ubuntu-latest
+    outputs:
+      ci_date: ${{ steps.get-date.outputs.date }}
+      ci_branch_name: ${{ steps.get-branch.outputs.branch }}
+      ci_repo_name: ${{ steps.get-repo.outputs.repo }}
+      ci_version: ${{ steps.commit-metadata.outputs.version }}
+      deploy_prod: ${{ steps.commit-metadata.outputs.deploy_prod }}
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Get current date
+      id: get-date
+      run: echo "date=$(date +'%F')" >> "$GITHUB_OUTPUT"
+
+    - name: Get branch name
+      id: get-branch
+      run: printf 'branch=%s\n' "${GITHUB_REF#refs/heads/}" >> "$GITHUB_OUTPUT"
+
+    - name: Get repo name
+      id: get-repo
+      run: printf 'repo=%s\n' "${GITHUB_REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
+
+    - name: Parse commit metadata
+      id: commit-metadata
+      shell: bash
+      run: |
+        message_file=$(mktemp)
+        git log -1 --pretty=%B > "${message_file}"
+        VERSION=$(grep -oP '(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))*' "${message_file}" | head -n 1 || true)
+        if [[ -n "${VERSION}" ]] && [[ "${VERSION}" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+        else
+          echo "version=latest" >> "$GITHUB_OUTPUT"
+        fi
+        if grep -Eq '(^|[[:space:]])\[prod\]([[:space:]]|$)' "${message_file}"; then
+          echo "deploy_prod=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "deploy_prod=false" >> "$GITHUB_OUTPUT"
+        fi
+        rm -f "${message_file}"
+
+  test-api:
+    name: Test API
+    runs-on: ubuntu-latest
+    env:
+      XAI_TEST_MODE: "true"
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Set up Go
+      uses: actions/setup-go@v6
+      with:
+        go-version-file: api/go.mod
+        cache-dependency-path: api/go.sum
+
+    - name: Test sticky routing and request body fields
+      working-directory: api
+      run: go test -race -count=1 ./handler -run '^(TestStickySession|TestExplicitStickySession|TestScanRequestBodyFields|TestRequestedSpeedReusesScan|TestProcessBodyReadsModelForAnyMediaTypeCase|TestMaskErrorResponseDropsUpstreamEncoding|TestReadRequestBody|TestAbandonedZstdRequestBody).*'
+
+    - name: Test model name matching
+      working-directory: api
+      run: |
+        go test -race -count=1 ./internal/xstring
+        go test -race -count=1 ./handler -run '^(TestFindOptimalForMatchesOwnerCustomModels|TestGetModelWithConfig.*|TestResolveBillingModelForPrefersKnownUpstreamModelOverResponseAlias)$'
+
+    - name: Test DeepSeek passthrough
+      working-directory: api
+      run: go test -race -count=1 ./handler -run '^TestDeepSeek'
+
+    - name: Test Live sessions
+      working-directory: api
+      run: go test -race -count=1 ./handler -run '^TestLive'
+
+    - name: Test all Go packages
+      working-directory: api
+      run: go test -count=1 ./...
+
+    - name: Test notification handler regressions
+      working-directory: api
+      run: >-
+        go test -count=1 ./handler
+        -run '^(TestAddInvoiceCompletedNewsCreatesTargetedUserNews|TestAddDigitalDeliveryNewsCreatesTargetedUserNews|TestFulfillmentDeadNotificationEnqueuesCriticalEmailExactlyOnce|TestRefundReconcileStaleNotificationEnqueuesCriticalEmailExactlyOnce|TestCriticalNotification.*|TestUserNotificationsStayInsideCallerTree|TestNotificationIdempotencyIsScopedToOwner|TestNotificationsRequireManagingOwner|TestCanonicalCaller.*|TestCallerDayFollowsTheServersCalendar|TestOnlyOneRequestInEachIntervalIsSampled|TestNotingACallerNeverWaits|TestCallerIPWorkerRecordsLearnsAndAnnounces)$'
+
+    - name: Test recharge idempotency regressions
+      working-directory: api
+      shell: bash
+      run: |
+        recharge_tests='^TestUpdateUser('
+        recharge_tests+='RechargeWithOrderRefIsDurablyIdempotent|'
+        recharge_tests+='NegativeRechargeWithOrderRefIsIdempotent|'
+        recharge_tests+='RechargeOrderParameterConflict|'
+        recharge_tests+='RechargeOrderIsGloballyUniqueAcrossTargets|'
+        recharge_tests+='RechargeFailedAttemptDoesNotClaimOrder|'
+        recharge_tests+='RechargeDoesNotDependOnRedis|'
+        recharge_tests+='ConcurrentRechargeCommitsOnce|'
+        recharge_tests+='RechargeFieldsAreStrictlyValidated|'
+        recharge_tests+='MigratesLegacyBucketOrderTag'
+        recharge_tests+=')$'
+        go test -count=1 ./handler -run "${recharge_tests}"
+        go test -race -count=1 ./handler -run '^TestUpdateUserConcurrentRechargeCommitsOnce$'
+
+    - name: Test tenant scope regressions
+      working-directory: api
+      run: go test -count=1 ./handler -run '^(TestTenant.*|TestAddUserIgnoresServerManagedFields|TestScopedPermissionsRejectCrossTenantOwnerByNumericID|TestVertexAccessTokenStaysWithItsKey)$'
+
+    - name: Test subscription level reset regressions
+      working-directory: api
+      shell: bash
+      run: |
+        reset_tests='^('
+        reset_tests+='TestUpdateUserSystemSubscription.*|'
+        reset_tests+='TestUpdateUserWithoutSystemMarkerPreservesCreditsOnLevelChange|'
+        reset_tests+='TestUpdateUserManualLevelThenSameSystemLevelKeepsCredits|'
+        reset_tests+='TestUpdateUserRefundRestoreWithoutMarkerDoesNotResetCredits|'
+        reset_tests+='TestParseSystemSubscriptionFulfillmentIsStrict|'
+        reset_tests+='TestSystemSubscription.*|'
+        reset_tests+='TestSubscriptionLevelResetNotification.*|'
+        reset_tests+='TestConcurrentSubscriptionLevelResetNotificationDeliveryUsesOneLease'
+        reset_tests+=')$'
+        go test -race -count=1 ./handler -run "${reset_tests}"
+
+    - name: Test Level boundary and CNY email regressions
+      working-directory: api
+      shell: bash
+      run: |
+        boundary_tests='^('
+        boundary_tests+='TestSystemSubscriptionLevelResetKeepsDebt|'
+        boundary_tests+='TestRootProfileResetKeepsDebt|'
+        boundary_tests+='TestDropSubscriptionCreditsKeepsDebt|'
+        boundary_tests+='TestSubUser.*|'
+        boundary_tests+='TestDelUserAcrossLevelDoesNotReturnPositiveBalance|'
+        boundary_tests+='TestDelUserSettlesDebtOfLowTPDSubUser|'
+        boundary_tests+='TestAddUserInheritsRoutingFromLockedParent|'
+        boundary_tests+='TestOrderCannotMoveSubUserOffParentLevel|'
+        boundary_tests+='TestDashboardStatusReportsPlanFollowsParent|'
+        boundary_tests+='TestBatchCreditSkipsSubUsersOnAnotherLevel|'
+        boundary_tests+='TestBatchCreditNotifiesAfterReleasingUserLocks|'
+        boundary_tests+='TestAllModelsPackageRestoresDefaultProfile|'
+        boundary_tests+='TestEmailsShowBalancesInCNYWhateverTheFactor'
+        boundary_tests+=')$'
+        go test -race -count=1 ./handler -run "${boundary_tests}"
+
+    - name: Test HTTP retry streaming lifecycle
+      working-directory: api
+      shell: bash
+      run: |
+        retry_lifecycle_tests='^TestSendHTTPRequest('
+        retry_lifecycle_tests+='ReturnsWithoutBufferingUnfinishedResponse|'
+        retry_lifecycle_tests+='KeepsRetryContextUntilResponseBodyClose|'
+        retry_lifecycle_tests+='CancelsUpstreamWhenInboundRequestIsCanceled'
+        retry_lifecycle_tests+=')$'
+        go test -count=1 ./handler -run "${retry_lifecycle_tests}"
+        go test -race -count=1 ./handler -run "${retry_lifecycle_tests}"
+        go test -count=1 ./handler -run '^TestRetryUsesFirstAttemptProviderRoute$'
+
+    - name: Test usage-period and mutable-cache regressions
+      working-directory: api
+      shell: bash
+      run: |
+        usage_and_cache_tests='^('
+        usage_and_cache_tests+='Test(DailyUsage.*|HistoricalBaseline.*|RequestUsageUpdate.*|HandleUsage.*)|'
+        usage_and_cache_tests+='TestMutableUserColdLoadCoalescesAndSerializesSnapshot|'
+        usage_and_cache_tests+='TestGetEffectivePricingClearsRetainedRawOverlay|'
+        usage_and_cache_tests+='TestUserFilterAllowsDashboardWhenLowBalanceTriggersSuspension'
+        usage_and_cache_tests+=')$'
+        go test -count=1 ./handler -run "${usage_and_cache_tests}"
+        go test -race -count=1 ./handler -run "${usage_and_cache_tests}"
+
+    - name: Test sub-account bill regressions
+      working-directory: api
+      run: go test -race -count=1 ./handler -run '^(TestGetBillIncludesDescendantsBeyondRecordLimit|TestTransformUsageData.*)$'
+
+    - name: Test image usage and Responses websocket regressions
+      working-directory: api
+      shell: bash
+      run: |
+        handler_tests='^('
+        handler_tests+='TestDetachResponseWriter.*|'
+        handler_tests+='TestDirectImage.*|'
+        handler_tests+='TestGPTImage.*|'
+        handler_tests+='TestOpenAIGPTImage.*|'
+        handler_tests+='TestImageGenerationTool.*|'
+        handler_tests+='TestImageToolModel.*|'
+        handler_tests+='TestStreamCapture.*|'
+        handler_tests+='TestResponsesImage.*|'
+        handler_tests+='TestModelNotSupportedResponse.*|'
+        handler_tests+='TestParseDirectImageResponseUsage.*|'
+        handler_tests+='TestCalculateUsageChargeUsesNormalPricingForBillableFailure|'
+        handler_tests+='TestOpenAIFastPricing.*|'
+        handler_tests+='TestReadWSMessage.*|'
+        handler_tests+='TestWSRelay.*|'
+        handler_tests+='TestReadResponsesEvent.*|'
+        handler_tests+='TestClassifyWSUpstream.*|'
+        handler_tests+='TestResponsesWebsocket.*'
+        handler_tests+=')$'
+        go test -count=1 ./handler -run "${handler_tests}"
+        go test -race -count=1 ./handler -run "${handler_tests}"
+
+    - name: Test usage settlement and estimate regressions
+      working-directory: api
+      shell: bash
+      run: |
+        handler_tests='^('
+        handler_tests+='TestChatFallback.*|'
+        handler_tests+='TestSettle.*|'
+        handler_tests+='TestSession.*|'
+        handler_tests+='TestCompaction.*|'
+        handler_tests+='TestSSE.*|'
+        handler_tests+='TestStreamEventEnvelope.*|'
+        handler_tests+='TestImageGenerationResponseSettlesItsText|'
+        handler_tests+='TestPrepareChatUsageUsesAdmissionTime|'
+        handler_tests+='TestCodexRequestKindAndCompactionDetection|'
+        handler_tests+='TestNoteEstimatedUsage.*|'
+        handler_tests+='TestServeThenSettle.*|'
+        handler_tests+='TestProxyErrorHandler.*|'
+        handler_tests+='TestClientGone.*'
+        handler_tests+=')$'
+        go test -count=1 ./handler -run "${handler_tests}"
+        go test -race -count=1 ./handler -run "${handler_tests}"
+
+    - name: Test key lifecycle regressions
+      working-directory: api
+      shell: bash
+      run: |
+        lifecycle_tests='^('
+        lifecycle_tests+='TestAutoDisableConvergesLocallyAfterPostCommitRedisFailure|'
+        lifecycle_tests+='TestAutoDeleteCredentialCASPreservesReplacement|'
+        lifecycle_tests+='TestAdminKey(Add|Update|Delete)HonorsDatabaseCommitAfterRedisFailure|'
+        lifecycle_tests+='TestModifyResponse(PreservesTerminal|Recovers)Unauthorized|'
+        lifecycle_tests+='TestKeysHandlerDeleteRejectsNonNumericPaths'
+        lifecycle_tests+=')$'
+        go test -count=1 ./handler -run "${lifecycle_tests}"
+        go test -race -count=1 ./handler -run "${lifecycle_tests}"
+
+    - name: Test video routing, affinity, and pricing regressions
+      working-directory: api
+      shell: bash
+      run: |
+        video_tests='^('
+        video_tests+='TestVideoJob.*|'
+        video_tests+='TestClassifyVideoRoute.*|'
+        video_tests+='TestRewriteVideoGenerationResponse.*|'
+        video_tests+='TestResolveVideoJobID.*|'
+        video_tests+='TestVideoGenerationRetryRemainsDisabled.*|'
+        video_tests+='TestCalculateVideoUsage.*|'
+        video_tests+='TestVideoUsage.*|'
+        video_tests+='TestSuccessfulVideoGenerationStatus.*|'
+        video_tests+='TestGrokVideoPricing.*|'
+        video_tests+='TestOwnerVideoPricing.*'
+        video_tests+=')$'
+        go test -count=1 ./handler -run "${video_tests}"
+        go test -race -count=1 ./handler -run "${video_tests}"
+
+    - name: Test shutdown lifecycle regressions
+      working-directory: api
+      shell: bash
+      run: |
+        handler_tests='^('\
+        'TestHandlerQueueBarriers.*|'\
+        'TestWaitForGroup.*|'\
+        'TestCheckpoint.*|'\
+        'TestFinalCheckpoint.*|'\
+        'TestUserQueueBarrier.*|'\
+        'TestSaveUserCache.*|'\
+        'TestEstablishedWSSessionFinalCheckpoint.*|'\
+        'TestWSSessionShutdown.*|'\
+        'TestRegisterWSSession.*'\
+        ')$'
+        go test -count=1 . -run '^TestServeUntilShutdown.*$'
+        go test -count=1 ./handler -run "${handler_tests}"
+
+    - name: Race-test critical notification paths
+      working-directory: api
+      run: |
+        go test -race -count=1 ./internal/queue
+        go test -race -count=1 ./handler -run '^(TestAddInvoiceCompletedNewsCreatesTargetedUserNews|TestAddDigitalDeliveryNewsCreatesTargetedUserNews|TestFulfillmentDeadNotificationEnqueuesCriticalEmailExactlyOnce|TestRefundReconcileStaleNotificationEnqueuesCriticalEmailExactlyOnce|TestCriticalNotification.*|TestUserNotificationsStayInsideCallerTree|TestNotificationIdempotencyIsScopedToOwner|TestNotificationsRequireManagingOwner|TestCanonicalCaller.*|TestCallerDayFollowsTheServersCalendar|TestOnlyOneRequestInEachIntervalIsSampled|TestNotingACallerNeverWaits|TestCallerIPWorkerRecordsLearnsAndAnnounces)$'
+
+    - name: Race-test shutdown lifecycle
+      working-directory: api
+      shell: bash
+      run: |
+        handler_tests='^('\
+        'TestHandlerQueueBarriers.*|'\
+        'TestWaitForGroup.*|'\
+        'TestCheckpoint.*|'\
+        'TestFinalCheckpoint.*|'\
+        'TestUserQueueBarrier.*|'\
+        'TestSaveUserCache.*|'\
+        'TestEstablishedWSSessionFinalCheckpoint.*|'\
+        'TestWSSessionShutdown.*|'\
+        'TestRegisterWSSession.*'\
+        ')$'
+        go test -race -count=1 . -run '^TestServeUntilShutdown.*$'
+        go test -race -count=1 ./handler -run "${handler_tests}"
+
+    - name: Vet API
+      working-directory: api
+      run: go vet ./...
+
+    - name: Build API
+      working-directory: api
+      run: go build ./...
+
+  build-and-push-docker:
+    name: Build and Push to Docker Registry
+    needs: [set-env-vars, test-api]
+    if: github.ref == 'refs/heads/main'
+    outputs:
+      sign_images: ${{ steps.tags.outputs.sign_images }}
+      release_tags: ${{ steps.tags.outputs.release_tags }}
+      api_digest: ${{ steps.build-api.outputs.digest }}
+      pages_digest: ${{ steps.build-pages.outputs.digest }}
+    env:
+      CI_DATE: ${{ needs.set-env-vars.outputs.ci_date }}
+      CI_BRANCH_NAME: ${{ needs.set-env-vars.outputs.ci_branch_name }}
+      CI_REPO_NAME: ${{ needs.set-env-vars.outputs.ci_repo_name }}
+      CI_VERSION: ${{ needs.set-env-vars.outputs.ci_version }}
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v6
+
+    - name: Prepare image tags
+      id: tags
+      shell: bash
+      env:
+        NAMESPACE: ${{ github.repository == 'xabcstack/xsi' && 'proxyxai' || secrets.DOCKER_HUB_USERNAME }}
+        VISIBILITY: ${{ github.event.repository.visibility }}
+      run: |
+        set -euo pipefail
+        tags=("$CI_BRANCH_NAME" "$CI_BRANCH_NAME-$CI_DATE" "$CI_DATE" latest)
+        if [[ "$CI_VERSION" != latest ]]; then tags+=("$CI_VERSION"); fi
+        echo "release_tags=${tags[*]}" >> "$GITHUB_OUTPUT"
+        tags+=("$GITHUB_SHA")
+
+        # Only commit tags may be pushed before both public images verify.
+        sign_images=false
+        if [[ "$GITHUB_REPOSITORY" == xabcstack/xsi ]]; then
+          case "$VISIBILITY" in
+            public) sign_images=true; tags=("$GITHUB_SHA") ;;
+            private|internal) ;;
+            *) echo "::error::Unknown repository visibility"; exit 1 ;;
+          esac
+        fi
+        echo "sign_images=$sign_images" >> "$GITHUB_OUTPUT"
+        for image in xsi xsi-pages; do
+          {
+            echo "$image<<END"
+            for tag in "${tags[@]}"; do echo "$NAMESPACE/$image:$tag"; done
+            echo END
+          } >> "$GITHUB_OUTPUT"
+        done
+
+    - name: Docker Hub Login
+      uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+      with:
+        username: ${{ secrets.DOCKER_HUB_USERNAME }}
+        password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+
+    - name: Docker build and push for API
+      id: build-api
+      uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      with:
+        context: .
+        file: api/Dockerfile
+        push: true
+        platforms: linux/amd64
+        labels: |
+          org.opencontainers.image.revision=${{ github.sha }}
+          org.opencontainers.image.url=https://xsirouter.com
+          org.opencontainers.image.licenses=Apache-2.0
+        tags: ${{ steps.tags.outputs.xsi }}
+
+    - name: Docker build and push for Pages
+      id: build-pages
+      uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6
+      with:
+        context: .
+        file: pages/Dockerfile
+        push: true
+        platforms: linux/amd64
+        labels: |
+          org.opencontainers.image.revision=${{ github.sha }}
+          org.opencontainers.image.url=https://xsirouter.com
+          org.opencontainers.image.licenses=Apache-2.0
+        tags: ${{ steps.tags.outputs.xsi-pages }}
+
+  sign-images:
+    name: Sign and verify official images
+    needs: build-and-push-docker
+    # Keyless signing publishes the build identity to a public transparency log.
+    if: needs.build-and-push-docker.outputs.sign_images == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+    - name: Install Cosign
+      uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      with:
+        cosign-release: 'v3.1.5'
+
+    - name: Docker Hub Login
+      uses: docker/login-action@c94ce9fb468520275223c153574b00df6fe4bcc9 # v3
+      with:
+        username: ${{ secrets.DOCKER_HUB_USERNAME }}
+        password: ${{ secrets.DOCKER_HUB_ACCESS_TOKEN }}
+
+    - name: Sign and verify both digests
+      shell: bash
+      env:
+        API_DIGEST: ${{ needs.build-and-push-docker.outputs.api_digest }}
+        PAGES_DIGEST: ${{ needs.build-and-push-docker.outputs.pages_digest }}
+      run: |
+        set -euo pipefail
+        for digest in "$API_DIGEST" "$PAGES_DIGEST"; do
+          if [[ ! "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+            echo "::error::Missing or invalid build digest"
+            exit 1
+          fi
+        done
+        for ref in "docker.io/proxyxai/xsi@$API_DIGEST" "docker.io/proxyxai/xsi-pages@$PAGES_DIGEST"; do
+          cosign sign --yes "$ref"
+          cosign verify \
+            --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
+            --certificate-identity=https://github.com/xabcstack/xsi/.github/workflows/build.yml@refs/heads/main \
+            "$ref" >/dev/null
+        done
+        {
+          echo '## Verified image digests'
+          echo "Commit: $GITHUB_SHA"
+          echo
+          echo '| Image | Digest |'
+          echo '| --- | --- |'
+          echo "| xsi | $API_DIGEST |"
+          echo "| xsi-pages | $PAGES_DIGEST |"
+        } >> "$GITHUB_STEP_SUMMARY"
+
+    - name: Promote verified digests to release tags
+      shell: bash
+      env:
+        API_DIGEST: ${{ needs.build-and-push-docker.outputs.api_digest }}
+        PAGES_DIGEST: ${{ needs.build-and-push-docker.outputs.pages_digest }}
+        RELEASE_TAGS: ${{ needs.build-and-push-docker.outputs.release_tags }}
+      run: |
+        set -euo pipefail
+        : "${RELEASE_TAGS:?Missing release tags}"
+        read -r -a tags <<< "$RELEASE_TAGS"
+        for image in xsi xsi-pages; do
+          digest="$API_DIGEST"
+          if [[ "$image" == xsi-pages ]]; then digest="$PAGES_DIGEST"; fi
+          repo="docker.io/proxyxai/$image"
+          args=()
+          for tag in "${tags[@]}"; do args+=(--tag "$repo:$tag"); done
+          docker buildx imagetools create --prefer-index=false "${args[@]}" "$repo@$digest"
+        done
+
+  deploy-prod:
+    name: Deploy to Production
+    needs: [set-env-vars, build-and-push-docker, sign-images]
+    if: >-
+      ${{ !cancelled() && needs.build-and-push-docker.result == 'success' &&
+          (needs.sign-images.result == 'success' ||
+           (needs.sign-images.result == 'skipped' && needs.build-and-push-docker.outputs.sign_images == 'false')) &&
+          github.ref == 'refs/heads/main' &&
+          (github.event_name == 'workflow_dispatch' || needs.set-env-vars.outputs.deploy_prod == 'true') }}
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+    - name: Deploy xsi
+      uses: appleboy/ssh-action@2ead5e36573f08b82fbfce1504f1a4b05a647c6f
+      with:
+        host: ${{ secrets.PROD_IP }}
+        username: ywgx
+        key: ${{ secrets.HOST_SSH_KEY }}
+        script: |
+          cd /home/ywgx/1/xsi
+          docker-compose up -d
+          docker image prune -f

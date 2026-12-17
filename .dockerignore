@@ -1,0 +1,26 @@
+# Both Dockerfiles use the repository root as their build context.
+# Send only application sources and the licensing files into the build.
+**
+!api/
+!api/**
+!pages/
+!pages/**
+!LICENSE
+!COPYRIGHT
+!NOTICE
+!SUPPORTERS.md
+!OPEN-SOURCE-CHARTER.md
+!TRADEMARKS.md
+!DISTRIBUTION.md
+!THIRD-PARTY-NOTICES.md
+
+**/.env
+**/.env.*
+**/*.swp
+**/*.swo
+**/node_modules
+**/backups
+
+# Local build output (make build / make dist); the image compiles its own.
+api/xsi
+api/dist

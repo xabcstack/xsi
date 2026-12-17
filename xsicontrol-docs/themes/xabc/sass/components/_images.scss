@@ -1,0 +1,19 @@
+figure {
+  margin: 2rem 0;
+}
+
+figure.wide {
+  margin: 2rem -1.5rem;
+}
+
+@include media-breakpoint-up(md) {
+  figure.wide {
+    margin: 2rem -2.5rem;
+  }
+}
+
+@include media-breakpoint-up(lg) {
+  figure.wide {
+    margin: 2rem -5rem;
+  }
+}

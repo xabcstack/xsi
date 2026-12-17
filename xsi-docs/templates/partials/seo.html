@@ -1,0 +1,258 @@
+{# Included inside base.html's seo block, which sets the seo_* values first. #}
+{% set title = seo_title %}
+{% set title_addition = seo_title_addition %}
+{% set description = seo_description %}
+{% set type = seo_type %}
+{% set is_home = seo_is_home %}
+{% set is_404 = seo_is_404 %}
+{% set is_page = seo_is_page %}
+{% set page_images = seo_images %}
+{% set page_section = seo_page_section %}
+{% set created_time = seo_created_time %}
+{% set updated_time = seo_updated_time %}
+{% set translations = seo_translations %}
+{% set page_path = current_path | default(value="/404.html") %}
+{% set page_url = config.base_url ~ page_path %}
+{% set full_title = title ~ title_addition %}
+{% set resolved_description = description | default(value=config.description) %}
+{% set language_tag = config.extra.language_code | default(value=lang) %}
+{% set og_locale = config.extra.open.og_locale | default(value="zh_CN") %}
+{% set alternate_og_locale = "en_US" %}
+{% if lang != config.default_language %}
+  {% set language_tag = lang %}
+  {% set alternate_og_locale = og_locale %}
+  {% set og_locale = "en_US" %}
+{% endif %}
+
+{% if is_404 or (section and section.extra.noindex | default(value=false)) %}
+  <meta name="robots" content="noindex, follow">
+{% else %}
+  <meta name="robots" content="index, follow">
+  <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+  <meta name="bingbot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
+{% endif %}
+<title>{{ full_title }}</title>
+<meta name="description" content="{{ resolved_description }}">
+<link rel="canonical" href="{{ page_url | safe }}">
+
+{# Advertise only translations which really exist; never fabricate /en/ or /. #}
+{% set has_translations = translations | length > 1 %}
+{% if has_translations and not is_404 %}
+  {% set default_alternate_url = "" %}
+  {% if lang == config.default_language %}
+    {% set default_alternate_url = page_url %}
+  {% endif %}
+  <link rel="alternate" hreflang="{{ language_tag }}" href="{{ page_url | safe }}">
+  {% for translation in translations %}
+    {% set translation_lang = translation.lang | default(value=config.default_language) %}
+    {% set translation_hreflang = translation_lang %}
+    {% if translation_lang == config.default_language %}
+      {% set translation_hreflang = config.extra.language_code | default(value=translation_lang) %}
+      {% set_global default_alternate_url = translation.permalink %}
+    {% endif %}
+    {% if translation.permalink != page_url %}
+      <link rel="alternate" hreflang="{{ translation_hreflang }}" href="{{ translation.permalink | safe }}">
+    {% endif %}
+  {% endfor %}
+  {% if default_alternate_url %}
+    <link rel="alternate" hreflang="x-default" href="{{ default_alternate_url | safe }}">
+  {% endif %}
+{% endif %}
+
+{% set default_social_image = config.extra.open.image | default(value="") %}
+{% set social_image_source = default_social_image %}
+{% if page and page.extra.images %}
+  {% set social_image_source = page.extra.images | first %}
+{% elif page and page.extra.image %}
+  {% set social_image_source = page.extra.image %}
+{% elif section and section.extra.images %}
+  {% set social_image_source = section.extra.images | first %}
+{% elif section and section.extra.image %}
+  {% set social_image_source = section.extra.image %}
+{% endif %}
+{% if social_image_source | lower | split(pat=".") | last == "svg" and default_social_image %}
+  {% set social_image_source = default_social_image %}
+{% endif %}
+{% set social_image = social_image_source %}
+{% if social_image_source and not social_image_source is starting_with(pat="http://") and not social_image_source is starting_with(pat="https://") and not social_image_source is starting_with(pat="//") %}
+  {% set social_image = get_url(path=social_image_source) %}
+{% endif %}
+
+{% if config.extra.open.enable %}
+  <meta name="twitter:card" content="{{ config.extra.open.twitter_card | default(value="summary_large_image") }}">
+  {% if social_image %}
+    <meta name="twitter:image" content="{{ social_image | safe }}">
+    <meta name="twitter:image:alt" content="{{ title }}">
+  {% endif %}
+  <meta name="twitter:title" content="{{ full_title }}">
+  <meta name="twitter:description" content="{{ resolved_description }}">
+  {% if config.extra.open.twitter_site %}
+    <meta name="twitter:site" content="@{{ config.extra.open.twitter_site | trim_start(pat="@") }}">
+  {% endif %}
+  {% if config.extra.open.twitter_creator %}
+    <meta name="twitter:creator" content="@{{ config.extra.open.twitter_creator | trim_start(pat="@") }}">
+  {% endif %}
+
+  {% if social_image %}
+    <meta property="og:image" content="{{ social_image | safe }}">
+    <meta property="og:image:alt" content="{{ title }}">
+  {% endif %}
+  <meta property="og:title" content="{{ full_title }}">
+  <meta property="og:description" content="{{ resolved_description }}">
+  <meta property="og:type" content="{{ type }}">
+  <meta property="og:url" content="{{ page_url | safe }}">
+  <meta property="og:site_name" content="{{ config.title }}">
+  <meta property="og:locale" content="{{ og_locale }}">
+  {% if has_translations %}<meta property="og:locale:alternate" content="{{ alternate_og_locale }}">{% endif %}
+  {% if created_time and type == "article" %}
+    <meta property="article:published_time" content="{{ created_time }}">
+  {% endif %}
+  {% if updated_time %}
+    <meta property="og:updated_time" content="{{ updated_time }}">
+    {% if type == "article" %}<meta property="article:modified_time" content="{{ updated_time }}">{% endif %}
+  {% endif %}
+  {% if config.extra.open.audio %}
+    <meta property="og:audio" content="{{ config.extra.open.audio }}">
+  {% endif %}
+  {% if config.extra.open.videos %}
+    {% for video in config.extra.open.videos %}
+      {% set video_url = video %}
+      {% if not video is starting_with(pat="http://") and not video is starting_with(pat="https://") and not video is starting_with(pat="//") %}
+        {% set video_url = get_url(path=video) %}
+      {% endif %}
+      <meta property="og:video" content="{{ video_url | safe }}">
+    {% endfor %}
+  {% endif %}
+{% endif %}
+
+{% set organization_name = config.extra.router.product_name | default(value=config.title) %}
+{% set organization_url = config.base_url ~ "/" %}
+{% set organization_id = organization_url ~ "#organization" %}
+{% set website_id = organization_url ~ "#website" %}
+{% set search_target = organization_url ~ "?q={search_term_string}" %}
+{% set organization_logo = get_url(path=config.extra.schema.logo) %}
+{% set author_name = organization_name %}
+{% if page and page.extra.author %}{% set author_name = page.extra.author %}{% endif %}
+{% set same_as = [] %}
+{% if config.extra.schema.twitter %}{% set same_as = [...same_as, config.extra.schema.twitter] %}{% endif %}
+{% if config.extra.schema.linked_in %}{% set same_as = [...same_as, config.extra.schema.linked_in] %}{% endif %}
+{% if config.extra.schema.github %}{% set same_as = [...same_as, config.extra.schema.github] %}{% endif %}
+
+{% if is_home and config.extra.schema %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": {{ config.extra.schema.type | default(value="Organization") | json_encode | safe }},
+  "@id": {{ organization_id | json_encode | safe }},
+  "url": {{ organization_url | json_encode | safe }},
+  "name": {{ organization_name | json_encode | safe }},
+  "logo": {{ organization_logo | json_encode | safe }},
+  "sameAs": {{ same_as | json_encode | safe }}
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "@id": {{ website_id | json_encode | safe }},
+  "url": {{ organization_url | json_encode | safe }},
+  "name": {{ config.title | json_encode | safe }},
+  "description": {{ resolved_description | json_encode | safe }},
+  "inLanguage": {{ language_tag | json_encode | safe }},
+  "publisher": { "@id": {{ organization_id | json_encode | safe }} }
+  {% if config.extra.schema.site_links_search_box %},
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {{ search_target | json_encode | safe }},
+    "query-input": "required name=search_term_string"
+  }
+  {% endif %}
+}
+</script>
+{% endif %}
+
+{% if is_page and page_section == config.extra.schema.section %}
+  {% set article_images = page_images %}
+  {% set article_id = page_url ~ "#article" %}
+  {% if not article_images and social_image %}
+    {% set article_images = [social_image] %}
+  {% endif %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "@id": {{ article_id | json_encode | safe }},
+  "mainEntityOfPage": { "@type": "WebPage", "@id": {{ page_url | json_encode | safe }} },
+  "headline": {{ title | json_encode | safe }},
+  "description": {{ resolved_description | json_encode | safe }},
+  "image": {{ article_images | json_encode | safe }},
+  {% if created_time %}"datePublished": {{ created_time | json_encode | safe }},{% endif %}
+  {% if updated_time %}"dateModified": {{ updated_time | json_encode | safe }},{% endif %}
+  "inLanguage": {{ language_tag | json_encode | safe }},
+  "author": {
+    "@type": "Organization",
+    "name": {{ author_name | json_encode | safe }},
+    "url": {{ organization_url | json_encode | safe }}
+  },
+  "publisher": {
+    "@type": "Organization",
+    "@id": {{ organization_id | json_encode | safe }},
+    "name": {{ organization_name | json_encode | safe }},
+    "url": {{ organization_url | json_encode | safe }},
+    "logo": { "@type": "ImageObject", "url": {{ organization_logo | json_encode | safe }} }
+  }
+}
+</script>
+{% endif %}
+
+{% set breadcrumb_root = organization_url %}
+{% if lang != config.default_language and page_path is starting_with(pat="/" ~ lang ~ "/") %}{% set breadcrumb_root = config.base_url ~ "/" ~ lang ~ "/" %}{% endif %}
+{% set breadcrumb_paths = page_path | trim_start(pat="/") | trim_end(pat="/") | split(pat="/") %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": {% if lang == config.default_language %}{{ "首页" | json_encode | safe }}{% else %}{{ "Home" | json_encode | safe }}{% endif %},
+      "item": {{ breadcrumb_root | json_encode | safe }}
+    }
+    {% set_global breadcrumb_url = breadcrumb_root %}
+    {% set_global breadcrumb_position = 1 %}
+    {% for path_item in breadcrumb_paths %}
+      {% if path_item and path_item != lang %}
+        {% set name_parts = path_item | split(pat="-") %}
+        {% set_global breadcrumb_name = "" %}
+        {% for name_part in name_parts %}
+          {% set capitalized_name_part = name_part | capitalize %}
+          {% set_global breadcrumb_name = breadcrumb_name ~ capitalized_name_part ~ " " %}
+        {% endfor %}
+        {% if path_item == "supporters" and section and section.title %}
+          {% set_global breadcrumb_name = section.title %}
+        {% endif %}
+        {% set_global breadcrumb_position = breadcrumb_position + 1 %}
+        {% set_global breadcrumb_url = breadcrumb_url ~ path_item %}
+        {% if not path_item is ending_with(pat=".html") %}{% set_global breadcrumb_url = breadcrumb_url ~ "/" %}{% endif %}
+        ,{
+          "@type": "ListItem",
+          "position": {{ breadcrumb_position }},
+          "name": {{ breadcrumb_name | trim | json_encode | safe }},
+          "item": {{ breadcrumb_url | json_encode | safe }}
+        }
+      {% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+
+{% if config.extra.ganalytics %}
+<script async src="https://www.googletagmanager.com/gtag/js?id={{ config.extra.ganalytics }}"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', '{{ config.extra.ganalytics }}');
+</script>
+{% endif %}

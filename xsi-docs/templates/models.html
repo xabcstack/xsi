@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block seo %}
+  {{ super() }}
+{% endblock seo %}
+
+{% block body %}
+  {% set page_class="models-page" %}
+{% endblock body %}
+
+{% block content %}
+{% set router = config.extra.router %}
+<div class="wrap" role="document">
+  <div class="content">
+    <h1 class="visually-hidden">{{ section.title }}</h1>
+    {% set_global models_pages = [] %}
+
+    {% for subsection_path in section.subsections %}
+      {% set subsection = get_section(path=subsection_path) %}
+      {% if subsection.lang == lang %}
+        {% set_global models_pages = [...models_pages, subsection] %}
+      {% endif %}
+    {% endfor %}
+
+    {% set models_pages = models_pages | sort(attribute="extra.model_id") %}
+    <section class="section models-grid-section">
+      <div class="container-fluid px-0">
+        {{ <model_featured.render_featured models_pages={models_pages} section={section} base_url={config.base_url} /> }}
+
+        <div id="model-square" data-api="{{ router.api_url }}" data-lang="{{ lang }}">
+          <div class="model-quickstart">
+            <div class="model-quickstart__base">
+              <span>Base URL</span>
+              <code>{{ router.api_url }}</code>
+              <button type="button" class="model-copy" data-copy="{{ router.api_url }}">{% if lang == "zh" %}复制{% else %}Copy{% endif %}</button>
+            </div>
+            <p>{% if lang == "zh" %}OpenAI 与 Anthropic SDK 都填这一个地址，一个 API Key 调用全部模型。基础价格按厂商原币种展示（美元或人民币），实际费用以人民币结算。按量付费，也可在控制台选择不同渠道的套餐。{% else %}Use this one base URL with the OpenAI and Anthropic SDKs, and one API key for every model. Base prices use the provider's original currency (USD or CNY); usage is billed in CNY. Pay as you go, or pick a package for a different provider channel in the console.{% endif %}</p>
+            <a class="model-quickstart__key" href="{% if lang == "zh" %}{{ router.manage_url }}{% else %}{{ router.manage_url_en }}{% endif %}">{% if lang == "zh" %}获取 API Key{% else %}Get an API key{% endif %}</a>
+          </div>
+
+          <div class="model-search-container">
+            <label class="visually-hidden" for="model-search">{% if lang == "zh" %}搜索模型{% else %}Search models{% endif %}</label>
+            <input type="search" id="model-search" class="model-search-input" autocomplete="off" placeholder="{% if lang == "zh" %}搜索模型或厂商，例如 deepseek、gpt、grok{% else %}Search models or providers, e.g. deepseek, gpt, grok{% endif %}">
+          </div>
+          <div id="model-filters" class="model-filters" role="toolbar" aria-label="{% if lang == "zh" %}模型筛选{% else %}Model filters{% endif %}"></div>
+
+          <div id="models-list" class="models-list models-list--live" aria-live="polite"></div>
+          <div id="models-empty" class="models-empty-state" hidden></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+{# Curated pages add a provider, a description and a detail link to the live entries. #}
+<script type="application/json" id="model-pages">{
+{%- for page in models_pages %}
+{{ page.extra.model_id | json_encode | replace(from="<", to="\\u003c") | safe }}: {"url": {{ page.permalink | replace(from=config.base_url, to="") | json_encode | replace(from="<", to="\\u003c") | safe }}, "provider": {{ page.extra.provider | json_encode | replace(from="<", to="\\u003c") | safe }}, "description": {{ page.description | json_encode | replace(from="<", to="\\u003c") | safe }}, "apis": {{ page.extra.apis | json_encode | replace(from="<", to="\\u003c") | safe }}, "examples": {{ page.extra.examples | default(value=false) | json_encode | replace(from="<", to="\\u003c") | safe }}}{% if not loop.last %},{% endif %}
+{%- endfor %}
+}</script>
+<script type="text/javascript" src="{{ get_url(path="js/models.js", cachebust=true) | safe }}" defer></script>
+{% endblock content %}

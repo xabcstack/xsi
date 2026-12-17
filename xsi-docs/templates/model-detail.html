@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block seo %}
+  {{ super() }}
+{% endblock seo %}
+
+{% block body %}
+  {% set page_class="model-detail-page" %}
+{% endblock body %}
+
+{% block content %}
+{% set current = section | default(value=page) %}
+{% set badges = current.extra.badges | default(value=[]) %}
+
+<div class="wrap container" role="document">
+  <div class="content">
+    <section class="section container-fluid mt-n3 pb-3">
+      <div class="row justify-content-center">
+        <div class="col-lg-10">
+          <!-- Model Header -->
+          {% set model_category = current.extra.category | default(value="llm") %}
+
+          <div class="model-detail-card model-detail-hero">
+            <div class="model-detail-header">
+              <div class="model-detail-icon">
+                {% set icon = current.extra.icon | default(value="🤖") %}
+                {% if icon is starting_with(pat="/") or icon is containing(pat=".svg") %}
+                  <img src="{{ icon }}" alt="{{ current.extra.provider }} logo" width="48" height="48">
+                {% else %}
+                  {{ icon }}
+                {% endif %}
+              </div>
+              <div class="model-detail-title-section">
+                <div class="model-detail-provider">{{ current.extra.provider }}</div>
+                {% if badges and badges | length > 0 %}
+                {{ <model_badges.render_badges badges={badges} lang={lang} wrapper_class="model-detail-badges" /> }}
+                {% endif %}
+                <h1>{{ current.title }}</h1>
+                <p class="model-detail-description">{{ current.description }}</p>
+
+                <div class="model-detail-meta">
+                  <span class="meta-item">
+                    <span class="meta-label">{% if lang == "zh" %}类型{% else %}Category{% endif %}</span>
+                    <span class="meta-value">{{ <model_categories.detail_label category={model_category} lang={lang} /> }}</span>
+                  </span>
+                  {% if current.extra.model_id %}
+                  <span class="meta-item">
+                    <span class="meta-label">Model ID</span>
+                    <span class="meta-value">{{ current.extra.model_id }}</span>
+                  </span>
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+
+            {% if current.extra.specs %}
+            <div class="model-detail-highlights">
+              {% for spec in current.extra.specs[:3] %}
+                <div class="highlight-pill">
+                  <span class="pill-label">{{ spec.label }}</span>
+                  <span class="pill-value">{{ spec.value }}</span>
+                </div>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Pricing & Specs Card -->
+          <div class="model-detail-card">
+            <h2>{% if lang == "zh" %}定价与规格{% else %}Pricing & Specs{% endif %}</h2>
+            <div class="detail-grid">
+              <div class="detail-column pricing-column">
+                <h3>{% if lang == "zh" %}💰 定价{% else %}💰 Pricing{% endif %}</h3>
+                <p class="text-muted">{% if lang == "zh" %}基础价格按厂商原币种展示（美元或人民币），实际费用以人民币结算。{% else %}Base prices use the provider's original currency (USD or CNY); usage is billed in CNY.{% endif %}</p>
+                <div class="pricing-group" data-live-pricing data-model="{{ current.extra.model_id }}" data-api="{{ config.extra.router.api_url }}" data-lang="{{ lang }}"></div>
+              </div>
+
+              <div class="detail-column specs-column">
+                <h3>{% if lang == "zh" %}⚙️ 规格{% else %}⚙️ Specs{% endif %}</h3>
+                {% if current.extra.specs %}
+                  <div class="specs-grid">
+                  {% for spec in current.extra.specs %}
+                    <div class="spec-card">
+                      <span class="spec-label">{{ spec.label }}</span>
+                      <span class="spec-value">{{ spec.value }}</span>
+                    </div>
+                  {% endfor %}
+                  </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <!-- How to call: extra.apis, with the page's own code in extra.examples -->
+          <div class="model-detail-card">
+            <h2>{% if lang == "zh" %}调用方式{% else %}How to Call{% endif %}</h2>
+            <div class="model-usage" data-model-usage></div>
+            <script type="application/json" id="model-usage-data">{"id": {{ current.extra.model_id | json_encode | replace(from="<", to="\\u003c") | safe }}, "apis": {{ current.extra.apis | default(value=[]) | json_encode | replace(from="<", to="\\u003c") | safe }}, "examples": {{ current.extra.examples | default(value=false) | json_encode | replace(from="<", to="\\u003c") | safe }}}</script>
+          </div>
+
+          {% if current.content | trim %}
+          <div class="model-detail-card model-detail-content">
+            {{ current.content | safe }}
+          </div>
+          {% endif %}
+
+          <!-- Back to Models -->
+          <div class="text-center mt-5">
+            <a href="{% if lang == "zh" %}/models/{% else %}/en/models/{% endif %}" class="btn btn-outline-primary">{% if lang == "zh" %}← 返回模型列表{% else %}← Back to Models{% endif %}</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+<script type="text/javascript" src="{{ get_url(path="js/models.js", cachebust=true) | safe }}" defer></script>
+{% endblock content %}

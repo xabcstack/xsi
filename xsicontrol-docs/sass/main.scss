@@ -1,0 +1,14 @@
+@import "../themes/xabc/sass/main.scss";
+
+@import "tokens";
+@import "custom";
+
+@import "components/card";
+@import "components/diagram";
+
+@import "pages/home";
+@import "pages/about";
+@import "pages/pricing";
+@import "pages/stats";
+@import "pages/contact";
+@import "pages/services";

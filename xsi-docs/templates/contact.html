@@ -1,0 +1,354 @@
+{% extends "base.html" %}
+{% block seo %}
+  {{ super() }}
+{% endblock seo %}
+
+{% block body %}
+  {% set page_class = "contact-page" %}
+{% endblock body %}
+
+{% block header %}
+  {% set current_section = "contact" %}{% include "partials/header.html" %}
+{% endblock header %}
+
+{% block content %}
+{% if lang == "zh" %}
+  {% set eyebrow = "XAI" %}
+  {% set title = "企业服务" %}
+  {% set subtitle = "为企业部署独立的 XAI 网关，统一接入编程工具和高并发业务应用。" %}
+
+  {% set cards = [
+    "terminal|团队编程工具|通过同一入口使用 Codex、Claude Code 和 Gemini CLI，按成员分配账号。",
+    "activity|高并发调用|为业务系统、Agent 和批处理任务配置负载均衡、故障切换、模型映射和限速。",
+    "image|图片生成与编辑|使用独立的 XAI 生图应用制作和编辑图片。任务在后台执行，按图点计费。",
+    "users|用量与成本|通过主账号和子账号分配额度与权限，按成员、团队、项目或模型查看用量。"
+  ] %}
+
+  {% set models_title = "支持的工具与模型服务商" %}
+  {% set models_hint = "接入已采购的第三方模型和自建服务，按团队或项目分配访问权限。" %}
+  {% set model_groups = [
+    "AI Coding 工具|Codex / Codex App;Claude Code;Gemini CLI;OpenClaw;OpenCode;Cline / Roo",
+    "海外模型|GPT-5.x;Claude;Gemini;Grok",
+    "国内模型|DeepSeek;GLM 智谱;K3 Kimi;Qwen 通义;MiniMax;豆包",
+    "云平台与自有资源|火山方舟;阿里云百炼;百度千帆;腾讯云;自建 vLLM / Ollama;BYOK 自带 Key"
+  ] %}
+
+  {% set plans_title = "企业套餐" %}
+  {% set plans_hint = "在线服务可自助开通。选择企业方案时，先确认谁提供服务器、谁负责管理上游 Key。" %}
+  {% set plan_badge_text = "推荐" %}
+  {% set plans = [
+    "XSI Router|在线注册|按量计费|注册充值后，使用 XSI Router 的 API Key 调用模型。平台提供上游密钥，无需部署网关。|0|在 m.xsirouter.com 注册;按实际用量计费;主流模型统一 API 入口;OpenAI / Claude / Gemini 兼容协议;自助查看用量与余额;无需自备服务器|立即注册|trial",
+    "企业基础版|¥6,000|/ 月|企业提供机器资源，我们负责部署落地与定期更新升级，上游 Key 和成员由企业自主管理。|0|独立 XAI 系统，企业专属部署;独立 XAI 生图应用（作图 / 修图）;可自由添加任意第三方 AI 服务商;主 / 子账户、额度与模型权限治理;企业提供机器资源，我们部署落地;定期版本更新与升级服务|咨询采购|contact",
+    "全托管版|¥10,000|/ 月|机器与相关资源由我们准备，系统与上游 Provider 的日常更新、管理和升级也由我们负责，企业只提需求。|1|企业基础版全部能力;机器与相关资源由我们准备;上游 Key 日常巡检与管理;上游 Provider 接入与模型映射代维;额度策略、限速与团队边界配置;使用问题响应与用量异常巡检|咨询托管|contact",
+    "企业定制|面议|按规模报价|超大规模高并发、独立集群、内网隔离或强合规场景的定制交付。|0|独立集群与多节点部署;超大规模高并发调用支撑;内网 / 专线 / 国产化环境适配;自定义计费、审计与对接方案;数据不出企业边界;长期技术支持与联合方案设计|联系商务|contact"
+  ] %}
+
+  {% set compare_title = "套餐对比" %}
+  {% set compare_head = "对比项|XSI Router（按量）|企业基础版 ¥6,000/月|全托管版 ¥10,000/月|企业定制" %}
+  {% set compare_rows = [
+    "开通方式|在线注册，即刻可用|商务沟通后交付|商务沟通后交付|方案评估后交付",
+    "计费方式|按量购买|月费|月费|按规模报价",
+    "独立 XAI 系统|—|✓ 企业专属|✓ 企业专属|✓ 独立集群",
+    "XAI 生图应用|—|✓ 独立交付|✓ 独立交付|✓ 可定制",
+    "第三方模型自由接入|平台已接入|✓ 自由添加|✓ 自由添加 + 代维|✓ 含定制适配",
+    "机器资源|我们承担|企业提供|我们准备|按方案确定",
+    "部署落地|无需部署|我们负责|我们负责|我们负责",
+    "更新升级|平台自动|定期更新升级|全托管，含日常管理|定制维护窗口",
+    "上游 Key 日常管理|—|企业自管|✓ 我们负责|✓ 我们负责",
+    "主 / 子账户治理|基础能力|✓ 完整|✓ 完整 + 代维|✓ 完整 + 定制",
+    "用量统计与成本归因|✓|✓|✓|✓ 可对接内部系统",
+    "业务侧高并发调用|按量额度内支持|✓ 支持|✓ 支持 + 调优|✓ 专项容量规划",
+    "建议团队规模|1–5 人|10–100 人|50 人以上|200 人以上或强合规"
+  ] %}
+  {% set compare_note = "三档企业方案均可扩容，具体配置取决于团队人数、并发量和实际用量。" %}
+
+  {% set steps_title = "部署流程" %}
+  {% set steps = [
+    "验证调用|在 m.xsirouter.com 注册，按量调用模型并核对用量。",
+    "确认需求|按场景、团队人数、并发量和所需模型选择套餐。",
+    "部署系统|基础版由企业提供服务器，全托管版由我们准备。我们负责部署 XAI 系统和生图应用。",
+    "运维与扩容|配置服务商和 Key，分配账号，按用量扩容、增加模型或升级托管服务。"
+  ] %}
+
+  {% set direct_title = "联系商务" %}
+  {% set direct_hint = "如需咨询企业套餐、对公付款或发票，请发邮件或添加微信。" %}
+  {% set wechat_title = "微信" %}
+  {% set wechat_hint = "扫码后请备注“企业服务”。" %}
+  {% set email_title = "商务邮件" %}
+  {% set trial_title = "XSI Router · 按量计费" %}
+  {% set trial_hint = "注册并充值后即可调用模型，随时查看用量与余额。" %}
+
+  {% set checklist_title = "联系前请准备" %}
+  {% set checklist_hint = "这些信息将帮助我们推荐套餐并提供报价。" %}
+  {% set checklist = [
+    "企业名称与所在行业",
+    "编程、业务调用或图片处理等使用场景",
+    "预计使用人数与团队结构",
+    "业务侧并发量级与日调用量",
+    "是否可提供机器资源（基础版需要）",
+    "期望接入的模型与服务商",
+    "是否需要对公付款与发票"
+  ] %}
+
+  {% set related_title = "相关资料" %}
+  {% set related = [
+    "XSI 架构|/docs/concepts/architecture/"
+  ] %}
+{% else %}
+  {% set eyebrow = "XAI" %}
+  {% set title = "Enterprise" %}
+  {% set subtitle = "Give your engineering teams and production applications a dedicated XAI gateway." %}
+
+  {% set cards = [
+    "terminal|Coding tools|Give each developer an account for Codex, Claude Code and Gemini CLI through one gateway.",
+    "activity|Production traffic|Configure load balancing, failover, model mapping and rate limits for applications, agents and batch jobs.",
+    "image|Image generation and editing|Create and edit images in the dedicated XAI app. Jobs run in the background and use image credits.",
+    "users|Usage and costs|Assign quotas and permissions through sub-accounts. Track usage by member, team, project or model."
+  ] %}
+
+  {% set models_title = "Tools and model providers" %}
+  {% set models_hint = "Connect third-party models and self-hosted services, then grant access by team or project." %}
+  {% set model_groups = [
+    "AI coding tools|Codex / Codex App;Claude Code;Gemini CLI;OpenClaw;OpenCode;Cline / Roo",
+    "Global models|GPT-5.x;Claude;Gemini;Grok",
+    "China models|DeepSeek;GLM (Zhipu);K3 (Kimi);Qwen;MiniMax;Doubao",
+    "Clouds & your own capacity|Volcengine Ark;Alibaba Bailian;Baidu Qianfan;Tencent Cloud;Self-hosted vLLM / Ollama;BYOK"
+  ] %}
+
+  {% set plans_title = "Enterprise plans" %}
+  {% set plans_hint = "The online service is self-serve. For a dedicated deployment, decide who will supply the servers and manage provider keys." %}
+  {% set plan_badge_text = "Popular" %}
+  {% set plans = [
+    "XSI Router|Sign up|pay as you go|Add credit and use your XSI Router API key to call models. We supply the provider keys and run the gateway.|0|Sign up at m.xsirouter.com;Pay for actual usage;One API for multiple providers;OpenAI, Claude and Gemini support;Track usage and balance;No servers to manage|Register now|trial",
+    "Enterprise Base|¥6,000|/ month|You provide the machines; we handle deployment plus regular updates and upgrades. Your admins manage upstream keys and members.|0|Dedicated XAI system, deployed for your company only;Standalone XAI image app (generate / edit);Add any third-party AI provider freely;Parent/child accounts, quota and model permissions;You provide machine resources, we deploy;Regular version updates and upgrades|Talk to sales|contact",
+    "Fully Managed|¥10,000|/ month|We prepare the machines and related resources, and run the daily updates, management, and upgrades of the system and upstream providers. You just state requirements.|1|Everything in Enterprise Base;Machines and related resources prepared by us;Daily upstream key checks and management;Upstream provider onboarding and model mapping;Quota policy, rate limits, and team boundaries;Issue response and usage anomaly monitoring|Talk to sales|contact",
+    "Enterprise Custom|Contact us|scoped pricing|For very high concurrency, dedicated clusters, air-gapped networks, or strict compliance requirements.|0|Dedicated cluster and multi-node deployment;Support for very high concurrency;Intranet / private-line / localized environments;Custom billing, audit, and integration;Data stays inside your boundary;Long-term support and joint solution design|Talk to sales|contact"
+  ] %}
+
+  {% set compare_title = "Compare plans" %}
+  {% set compare_head = "Capability|XSI Router (pay as you go)|Base ¥6,000/mo|Fully Managed ¥10,000/mo|Enterprise Custom" %}
+  {% set compare_rows = [
+    "How to start|Register online, instant|After a sales conversation|After a sales conversation|After solution scoping",
+    "Billing|Pay as you go|Monthly|Monthly|Scoped pricing",
+    "Dedicated XAI system|—|✓ Company-only|✓ Company-only|✓ Dedicated cluster",
+    "XAI image app|—|✓ Included|✓ Included|✓ Customizable",
+    "Add third-party providers|Platform-provided|✓ Freely|✓ Freely + managed|✓ Custom adapters",
+    "Machine resources|On us|You provide|We prepare|Per engagement",
+    "Deployment|None needed|We handle it|We handle it|We handle it",
+    "Updates & upgrades|Automatic|Regular updates|Fully managed|Custom windows",
+    "Daily upstream key ops|—|Self-managed|✓ We run it|✓ We run it",
+    "Parent/child governance|Basic|✓ Full|✓ Full + managed|✓ Full + custom",
+    "Usage stats & cost attribution|✓|✓|✓|✓ Internal system hooks",
+    "High-concurrency traffic|Within your balance|✓ Supported|✓ Supported + tuned|✓ Capacity planning",
+    "Suggested team size|1–5|10–100|50+|200+ or strict compliance"
+  ] %}
+  {% set compare_note = "All three enterprise plans can scale with your team. Sizing depends on team size, concurrent requests and actual usage." %}
+
+  {% set steps_title = "Deployment steps" %}
+  {% set steps = [
+    "Test the API|Sign up at m.xsirouter.com, make a pay-as-you-go call and check metered usage.",
+    "Choose a plan|Consider use cases, team size, concurrency and models.",
+    "Deploy|You supply the servers on Base. We supply them on Fully Managed. We deploy XAI and the image app on both plans.",
+    "Run and scale|Connect providers and keys, assign accounts and use traffic data to plan upgrades, more capacity or new models."
+  ] %}
+
+  {% set direct_title = "Contact sales" %}
+  {% set direct_hint = "For enterprise plans, corporate payments or invoices, contact us by email or WeChat." %}
+  {% set wechat_title = "WeChat for Mainland China" %}
+  {% set wechat_hint = "Scan the code and mention enterprise cooperation." %}
+  {% set email_title = "Business email" %}
+  {% set trial_title = "XSI Router · pay as you go" %}
+  {% set trial_hint = "Sign up and add credit to call models, track usage and check your balance." %}
+
+  {% set checklist_title = "Before you reach out" %}
+  {% set checklist_hint = "These details help us recommend a plan and prepare a quote." %}
+  {% set checklist = [
+    "Company name and industry",
+    "Use cases such as coding, production API calls or image editing",
+    "Expected headcount and team structure",
+    "Concurrency level and daily request volume",
+    "Whether you can provide machines (required for Base)",
+    "Models and providers you want onboarded",
+    "Whether you need corporate payment and invoicing"
+  ] %}
+
+  {% set related_title = "Related Reading" %}
+  {% set related = [
+    "XSI Architecture|/en/docs/concepts/architecture/"
+  ] %}
+{% endif %}
+
+{% if lang == "zh" %}
+  {% set trial_url = config.extra.router.manage_url %}
+{% else %}
+  {% set trial_url = config.extra.router.manage_url_en %}
+{% endif %}
+{% set support_email = config.extra.router.support_email %}
+
+<div class="contact-wrap" role="document">
+  <section class="container-fluid contact-hero">
+    <div class="contact-hero-inner">
+      <p class="contact-eyebrow">{{ eyebrow }}</p>
+      <h1>{{ title }}</h1>
+      <p class="contact-subtitle">{{ subtitle }}</p>
+    </div>
+  </section>
+
+  <section class="container-fluid contact-main">
+    <div class="contact-card-grid">
+      {% for card in cards %}
+        {% set parts = card | split(pat="|") %}
+        <article class="contact-service-card">
+          <span class="contact-icon" aria-hidden="true">{{ <feature_icon.render name={parts[0]} /> }}</span>
+          <h2>{{ parts[1] }}</h2>
+          <p>{{ parts[2] }}</p>
+        </article>
+      {% endfor %}
+    </div>
+
+    <section class="contact-block contact-models">
+      <p class="contact-section-label">{{ models_title }}</p>
+      <p class="contact-block-hint">{{ models_hint }}</p>
+      <div class="contact-model-grid">
+        {% for group in model_groups %}
+          {% set g = group | split(pat="|") %}
+          <div class="contact-model-group">
+            <h3>{{ g[0] }}</h3>
+            <div class="contact-model-pills">
+              {% for item in g[1] | split(pat=";") %}
+                <span class="contact-pill">{{ item }}</span>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="contact-block contact-plans" id="plans">
+      <p class="contact-section-label">{{ plans_title }}</p>
+      <p class="contact-block-hint">{{ plans_hint }}</p>
+
+      <div class="contact-plan-grid">
+        {% for plan in plans %}
+          {% set p = plan | split(pat="|") %}
+          <article class="contact-plan-card{% if p[4] == "1" %} is-featured{% endif %}">
+            {% if p[4] == "1" %}<span class="contact-plan-badge">{{ plan_badge_text }}</span>{% endif %}
+            <h3>{{ p[0] }}</h3>
+            <p class="contact-plan-price"><strong>{{ p[1] }}</strong><span>{{ p[2] }}</span></p>
+            <p class="contact-plan-tagline">{{ p[3] }}</p>
+            <ul class="contact-plan-features">
+              {% for feature in p[5] | split(pat=";") %}
+                <li>{{ feature }}</li>
+              {% endfor %}
+            </ul>
+            {% if p[7] == "trial" %}
+              <a class="contact-plan-cta" href="{{ trial_url | safe }}">{{ p[6] }}</a>
+            {% else %}
+              <a class="contact-plan-cta" href="#contact-direct">{{ p[6] }}</a>
+            {% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="contact-block contact-compare">
+      <p class="contact-section-label">{{ compare_title }}</p>
+      <div class="contact-table-scroll">
+        <table class="contact-table">
+          <thead>
+            <tr>
+              {% for cell in compare_head | split(pat="|") %}
+                <th scope="col">{{ cell }}</th>
+              {% endfor %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in compare_rows %}
+              {% set cells = row | split(pat="|") %}
+              <tr>
+                {% for cell in cells %}
+                  {% if loop.first %}
+                    <th scope="row">{{ cell }}</th>
+                  {% else %}
+                    <td>{{ cell }}</td>
+                  {% endif %}
+                {% endfor %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="contact-table-note">{{ compare_note }}</p>
+    </section>
+
+    <section class="contact-block contact-steps">
+      <p class="contact-section-label">{{ steps_title }}</p>
+      <ol class="contact-step-grid">
+        {% for step in steps %}
+          {% set s = step | split(pat="|") %}
+          <li class="contact-step">
+            <span class="contact-step-num">{{ loop.index }}</span>
+            <h3>{{ s[0] }}</h3>
+            <p>{{ s[1] }}</p>
+          </li>
+        {% endfor %}
+      </ol>
+    </section>
+
+    <div class="contact-panel-grid" id="contact-direct">
+      <section class="contact-panel contact-panel-primary">
+        <div>
+          <h2>{{ direct_title }}</h2>
+          <p>{{ direct_hint }}</p>
+
+          <div class="contact-links">
+            <a class="contact-link" href="mailto:{{ support_email }}">
+              <span class="contact-link-label">{{ email_title }}</span>
+              <strong>{{ support_email }}</strong>
+            </a>
+            <a class="contact-link" href="{{ trial_url | safe }}">
+              <span class="contact-link-label">{{ trial_title }}</span>
+              <strong>{{ config.extra.router.manage_url | trim_start(pat="https://") }}</strong>
+              <span class="contact-link-hint">{{ trial_hint }}</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="contact-methods">
+          <article class="contact-method">
+            <h3>{{ wechat_title }}</h3>
+            <img
+              class="contact-qr"
+              src="{% if lang == 'zh' %}/images/qr-tech-xai-zh.jpg{% else %}/images/qr-tech-xai-en.jpg{% endif %}"
+              alt="{{ wechat_title }}"
+              width="180"
+              height="180"
+              loading="lazy"
+              decoding="async"
+            >
+            <p>{{ wechat_hint }}</p>
+          </article>
+        </div>
+      </section>
+
+      <aside class="contact-panel">
+        <h2>{{ checklist_title }}</h2>
+        <p>{{ checklist_hint }}</p>
+        <ul class="contact-checklist">
+          {% for item in checklist %}
+            <li>{{ item }}</li>
+          {% endfor %}
+        </ul>
+
+        <p class="contact-section-label contact-related-label">{{ related_title }}</p>
+        <div class="contact-related-list">
+          {% for item in related %}
+            {% set parts = item | split(pat="|") %}
+            <a href="{{ parts[1] }}">{{ parts[0] }}</a>
+          {% endfor %}
+        </div>
+      </aside>
+    </div>
+  </section>
+</div>
+{% endblock content %}

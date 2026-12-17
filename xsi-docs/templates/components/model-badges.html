@@ -1,0 +1,37 @@
+{% component model_badges.render_badges(badges, lang, wrapper_class) %}
+  <div class="{{ wrapper_class }}">
+    {% for badge in badges %}
+      {% set badge_variant = badge.variant | default(value="neutral") %}
+      {% if badge_variant is containing(pat=" ") %}
+        {% set badge_variant = badge_variant | replace(from=" ", to="-") %}
+      {% endif %}
+      {% set badge_label = badge.label | default(value="") %}
+      {% if lang == "zh" and badge.label_zh is defined %}
+        {% set badge_label = badge.label_zh %}
+      {% elif lang != "zh" and badge.label_en is defined %}
+        {% set badge_label = badge.label_en %}
+      {% endif %}
+
+      {% if badge_label == "" %}
+        {% set badge_label = badge.key | default(value="Badge") | capitalize %}
+      {% endif %}
+
+      {% set badge_tooltip = "" %}
+      {% if lang == "zh" and badge.tooltip_zh is defined %}
+        {% set badge_tooltip = badge.tooltip_zh %}
+      {% elif lang != "zh" and badge.tooltip_en is defined %}
+        {% set badge_tooltip = badge.tooltip_en %}
+      {% else %}
+        {% set badge_tooltip = badge.tooltip | default(value="") %}
+      {% endif %}
+
+      {% set badge_icon = badge.icon | default(value="") %}
+      <span class="model-badge variant-{{ badge_variant }}"{% if badge_tooltip %} title="{{ badge_tooltip }}"{% endif %}>
+        {% if badge_icon %}
+          <span class="badge-icon">{{ badge_icon }}</span>
+        {% endif %}
+        {{ badge_label }}
+      </span>
+    {% endfor %}
+  </div>
+{% endcomponent model_badges.render_badges %}

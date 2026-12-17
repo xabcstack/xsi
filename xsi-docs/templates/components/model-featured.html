@@ -1,0 +1,48 @@
+{% component model_featured.render_featured(models_pages, section, base_url) %}
+  {% set featured_pinned_ids = section.extra.featured_model_ids | default(value=[]) %}
+  {% set featured_pinned_ids_json = featured_pinned_ids | json_encode %}
+  {% set_global featured_spotlight_models = [] %}
+
+  {% for pinned_id in featured_pinned_ids %}
+    {% for candidate in models_pages %}
+      {% set candidate_model_id = candidate.extra.model_id | default(value="") %}
+      {% if candidate_model_id == pinned_id %}
+        {% set_global featured_spotlight_models = [...featured_spotlight_models, candidate] %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+
+  {% for candidate in models_pages %}
+    {% set candidate_model_id = candidate.extra.model_id | default(value="") %}
+    {% set candidate_id_token = '"' ~ candidate_model_id ~ '"' %}
+    {% if candidate.extra.featured and not (featured_pinned_ids_json is containing(pat=candidate_id_token)) %}
+      {% set_global featured_spotlight_models = [...featured_spotlight_models, candidate] %}
+    {% endif %}
+  {% endfor %}
+
+  {% if featured_spotlight_models | length == 0 %}
+    {% set featured_spotlight_models = models_pages[:4] %}
+  {% else %}
+    {% set featured_spotlight_models = featured_spotlight_models[:4] %}
+  {% endif %}
+
+  {% if featured_spotlight_models %}
+    <div class="spotlight-grid spotlight-grid-featured">
+      {% for feature in featured_spotlight_models %}
+        {% set feature_url = feature.permalink | replace(from=base_url, to="") %}
+        {% set feature_model_id = feature.extra.model_id | default(value=feature.title) %}
+        {% set highlight_spec = "" %}
+        {% if feature.extra.specs and feature.extra.specs | length > 0 %}
+          {% set highlight_spec = feature.extra.specs[0].value %}
+        {% else %}
+          {% set highlight_spec = feature.description %}
+        {% endif %}
+        <a href="{{ feature_url }}" class="spotlight-card">
+          <div class="spotlight-meta">{{ feature.extra.provider }}</div>
+          <div class="spotlight-name">{{ feature_model_id }}</div>
+          <p class="spotlight-desc">{{ highlight_spec }}</p>
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endcomponent model_featured.render_featured %}

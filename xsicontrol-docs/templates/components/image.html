@@ -1,0 +1,26 @@
+{# A figure for an image in the content: {{ <image src="/images/x.png" /> }}.
+   Local rasters are resized to WebP; alt falls back to the file name.
+   Content is templated before markdown runs, so the figure comes out on one
+   line: an image indented under a list item then stays inside that item. #}
+{% component image(src, alt="", caption="", width="") -%}
+{%- set image_stem = src | split(pat="/") | last | split(pat=".") | first -%}
+{%- set image_name = image_stem | replace(from="-", to=" ") | replace(from="_", to=" ") -%}
+{%- set image_alt = alt or image_name -%}
+{%- set is_local = not src is starting_with(pat="http://") and not src is starting_with(pat="https://") and not src is starting_with(pat="//") -%}
+{%- set image_extension = src | lower | split(pat=".") | last -%}
+{%- set is_raster = image_extension == "png" or image_extension == "jpg" or image_extension == "jpeg" or image_extension == "webp" -%}
+{%- set image_url = src -%}
+{%- set image_width = "" -%}
+{%- set image_height = "" -%}
+{%- if is_local and is_raster -%}
+{%- set processed_image = resize_image(path=src, width=2400, height=2400, op="fit", format="webp", quality=82) -%}
+{%- set image_url = processed_image.url -%}
+{%- set image_width = processed_image.width -%}
+{%- set image_height = processed_image.height -%}
+{%- elif is_local -%}
+{%- set image_metadata = get_image_metadata(path=src) -%}
+{%- set image_width = image_metadata.width -%}
+{%- set image_height = image_metadata.height -%}
+{%- endif -%}
+<figure class="content-image"><img src="{{ image_url }}" alt="{{ image_alt }}" decoding="async" loading="lazy"{% if image_width %} width="{{ image_width }}" height="{{ image_height }}"{% endif %}{% if width %} style="--max-width: {{ width }}px;"{% endif %}>{% if caption %}<figcaption>{{ caption }}</figcaption>{% endif %}</figure>
+{%- endcomponent image %}

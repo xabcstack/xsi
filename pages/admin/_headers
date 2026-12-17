@@ -1,0 +1,26 @@
+# Response headers for the Cloudflare Pages deployment of this console.
+# The Docker image gets the same cache policy from pages/nginx.conf.
+#
+# js/css are referenced with ?v=<content hash> (scripts/stamp-assets.mjs), so a
+# changed file has a new URL and the old one can be kept for good. Without
+# these rules Pages answers "max-age=0, must-revalidate" and every page load
+# revalidates every file. HTML and config.js keep that default.
+#
+# Rules must not overlap: Pages joins the values of a header set twice.
+
+/script.js
+  Cache-Control: public, max-age=31536000, immutable
+/en/script.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.js
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.css
+  Cache-Control: public, max-age=31536000, immutable
+
+# Images carry no version: a week, as in nginx.conf.
+/assets/*.svg
+  Cache-Control: public, max-age=604800
+/assets/*.png
+  Cache-Control: public, max-age=604800
+/assets/*.webp
+  Cache-Control: public, max-age=604800

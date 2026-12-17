@@ -1,0 +1,235 @@
+# XSI
+
+> XSI 是多租户 AI API 路由服务，支持 OpenAI、Anthropic、Gemini、xAI、DeepSeek 等模型。本指南介绍如何使用部署方提供的地址和密钥调用模型、管理账号及配置租户。
+>
+> XSI is a multi-tenant AI API router for OpenAI, Anthropic, Gemini, xAI, DeepSeek and other providers. This guide covers model requests, account management and tenant configuration using a deployment URL and an API key.
+
+[中文](#中文) · [English](#english)
+
+## 中文
+
+### 你需要什么
+
+- **接口地址**：用户给你的 `base_url`，不含 `/v1`。下面的路径都接在它后面。
+- **一把密钥**：`sk-Xvs` 开头，共 51 个字符。每个请求带 `Authorization: Bearer sk-Xvs…`；请求体是 JSON 时带 `Content-Type: application/json`。密钥不能放在查询参数里。
+
+密钥就是账号本身：能调用模型，也能动用账号的额度。不要把它写进代码仓库、日志，也不要完整地显示出来。
+
+先 `GET /dashboard/status` 看清这把密钥：`balance` 是余额，`manage` 为 `true` 表示它可以管理下面的账号，`owner` 为 `true` 表示它是租户所有者。
+
+下面分两部分。第一部分每一把密钥都适用；第二部分只写给租户所有者，`owner` 为 `false` 时不用读，那些接口会回答 `403`。
+
+### 约定
+
+- 余额和结算金额以人民币计。`/x-pricing` 的 `final` 给出实际计费单价。日期参数写 `YYYY-MM-DD`，时间戳采用 RFC 3339。
+- 根据 HTTP 状态和响应体判断错误。`401` 表示密钥无效，`403` 表示权限或访问策略限制，`429` 可能表示限速、额度耗尽或余额不足。部分管理接口返回 JSON 错误，模型服务商也可能返回自己的错误格式。
+- `/x-users`、`/x-dna`、`/x-keys` 和 `/x-conf` 使用 PascalCase 字段（如 `CreditGranted`），`/dashboard/*`、`/x-info` 和 `/x-pricing` 的顶层字段使用 snake_case。请保持字段名大小写。
+- 账号和上游密钥列表可用 `page` 和 `size` 分页，总数见响应头 `X-Total-Count`。`/dashboard/logs` 的总数在 JSON 字段 `total` 中。
+- 查询下级账号、修改额度、删除下级等操作可能产生管理手续费。账单项目为 `XAPI`，每笔费率由 `XAPI_FEE` 决定，默认 ¥0.012。
+
+### 一、账号
+
+XSI 的账号是一棵树。每个账号都可以在上级给它的范围内，再给自己下面的账号开户、分额度、定限速和白名单，层数不限；每一层用的是同一套接口。你给下级的只会比自己的更窄，不会更宽；你只看得到、管得了自己下面的账号。
+
+**调用模型**
+
+使用模型服务商原生请求格式。可用路径取决于已配置的上游服务和账号权限。
+
+- OpenAI：`/v1/chat/completions`、`/v1/responses`、`/v1/embeddings`、`/v1/images/generations` 等。SDK 的 `base_url` 填 `{base_url}/v1`。
+- Anthropic：`/v1/messages`。Anthropic SDK 与 Claude Code 的地址填 `{base_url}`，不带 `/v1`。
+- Gemini：`/v1beta/models/{model}:generateContent`、`:streamGenerateContent?alt=sse`。
+- `GET /v1/models`：列出租户价格表中的模型。账号白名单和上游可用性仍会影响实际调用。
+- `GET /x-pricing`：带密钥时是这个账号的最终价格。
+
+把 Codex、Claude Code 等工具接到这个地址的写法：https://xsirouter.com/docs/tools/
+
+**看自己**
+
+- `GET /dashboard/status`：身份、余额、`manage`、`owner`、是否被冻结（`suspended`）。
+- `GET /dashboard/info`：限速、白名单、日额度与月额度、每一笔额度和它的到期时间（`credit_balance`）、还能开几个下级（`user_limit`、`user_n`）。
+- `GET /dashboard/live`：`info` 加上今天和本月的实时用量。
+- `GET /dashboard/bill`：账单，按天、按模型。`?date=2026-11-18` 是一天，`?start=2026-11-01&end=2026-11-18` 是一段，`?days=7` 是最近几天。
+- `GET /dashboard/news`：读取账号通知。**个人通知读取后会被清除**，请在用户需要时调用。
+- `GET /dashboard/ips`：查看密钥最近使用的 IP（最多 8 个，IPv6 按 `/64` 记）、首次和最近使用日期及最近一次 User-Agent。新 IP 提醒依赖邮件服务。
+
+余额不足被冻结或超出额度时，这几个查询仍然可用。
+
+**管自己下面的账号**
+
+以 `GET /dashboard/status` 返回的 `manage` 为准。服务端检查 `TPD`、下级管理能力和余额门槛 `user_api_balance`。新建下级还需要剩余名额。未满足条件时，`403` 响应会说明原因。
+
+- `POST /x-users`：开一个直属下级。
+
+      {"Email": "dev-a@example.com", "Name": "dev-a", "CreditGranted": 200, "RPM": 60, "TPM": 200000}
+
+  只有 `Email` 必填。响应中的 `User.SecretKey` 仅在创建时返回，请通过安全渠道交付。邮件能否送达取决于部署方的邮件配置。开户后检查并按需调整继承的限制。
+- `GET /x-users` 是直属下级，`GET /x-dna` 是全部后代。`/x-users/{标识}`、`/x-dna/{标识}` 查其中一个或一支：标识是 ID、账号名、邮箱，或以 `.` 开头的 DNA 前缀（账号在树上的路径，见 `dna` 字段）。回答总是数组，密钥字段以 `*` 遮住。
+- `PUT /x-users/{标识}`：改一个后代。常用字段：
+  - `CreditGranted`：正数充值，负数扣回；`Days` 是这笔额度有效的天数。额度从你自己的余额划给下级，扣回时退还给你。
+  - `Status`：`false` 停用。
+  - `DailyLimit`、`HardLimit`：日额度、月额度。`RPM`、`RPH`、`RPD`、`TPM`、`TPH`、`TPD`：限速。`UserLimit`：它还能开几个下级。
+  - `AllowModels`、`AllowIPs`、`Resources`：模型、IP、接口路径的白名单，值是一个字符串：`"a b"` 追加，`"-a"` 去掉，`"*"` 恢复成上级的范围，`"-*,+a,+b"` 整个换成 a 和 b。`AllowModels` 可以用 `*` 通配，如 `gpt-6*`。
+
+  字段名不认识时回答 `400 Unknown field: X`。
+
+  注意：你不是租户所有者时，改一个下级会把它的套餐设置对齐成你自己的；它的 `Level` 与你不同时，还会先清空它的正余额。动手前先 `GET /x-users/{标识}` 看它的 `Level`，不一样就先问用户。
+- `POST /x-users/batch-credit`：给一批后代发放或扣回额度。
+
+      {"CreditGranted": 50, "IDs": [7, 9], "DryRun": true}
+
+  也可以用 `Filters`（如 `{"level": 2}`、`{"dna": ".1.5."}`）选人。**`IDs` 和 `Filters` 都不写，就是全部后代**。一律先带 `"DryRun": true` 看结果，再去掉它执行。
+- `DELETE /x-users/{标识}`：删除一个后代。删了不能恢复；它自己的下级不会跟着删，仍留在树上。它剩下的余额按规则折算退给你或作废，欠款由你承担。
+- `GET /x-bill`：全部后代的汇总账单，`usage_users` 按费用从高到低列出各账号；日期参数同 `/dashboard/bill`，`?user=` 只看某个后代或某一支。
+- `GET /dashboard/logs`：这个账号做过的管理操作。
+- `POST /x-news` 和 `DELETE /x-news` 用于发布和删除通知。要指定接收方，使用 `/x-news/{标识}`。
+
+### 二、租户所有者
+
+`owner` 为 `true` 的账号可以管理本租户的上游密钥、路由和价格。管理下级账号仍需检查 `manage`。
+
+**对下级的不同**
+
+- 发额度是直接发放，不扣自己的余额，默认一年有效（`Days` 可改）；扣回可以扣成负数。`FundingType` 写 `subscription` 或 `payg`，标明这笔额度是订阅还是按量。
+- 只有它能改下级的 `Level`（走哪一组上游 Key）、`Role`（计费档位）、`Factor`（价格系数）和 `LevelMapper`。
+
+**上游 Key**
+
+必须用所有者本人的密钥调用。
+
+- `GET /x-keys?fields=summary`：列出上游 Key，`level=`、`provider=` 过滤。**不带 `fields=summary` 会连上游 Key 的明文一起返回**，平时一律带上。
+- `POST /x-keys`：加一把。
+
+      {"Name": "openai-main", "Level": 1, "Provider": "https://api.openai.com", "SecretKey": "sk-proj-…"}
+
+  `Provider` 是上游的基础地址，`Level` 是它所在的分组（省略为 1）。
+- `PUT /x-keys/{id}`：改其中几项，`{"Status": false}` 是停用。`DELETE /x-keys/{id}`：删除。
+- `POST /x-keys/{id}/sleep`、`POST /x-keys/{id}/wake`：让一把 Key 暂时休眠、唤醒。
+
+**路由、限额与价格**
+
+- `GET /x-config` 返回 `configs`。`PUT /x-config` 接受字符串值，例如 `{"LEVEL_MAPPER":"gpt*=1,claude*=2"}`。写入映射会替换该键的完整值，请先读取并保留已有规则。`DELETE /x-config` 配合 `{"keys":["MODEL_FAILOVER"]}` 恢复指定键的默认值。
+- 路由键包括 `MODEL_MAPPER`（重命名模型）、`LEVEL_MAPPER`（模型分组）、`SWITCH_OVER`（分组切换，如 `1=3`）、`MODEL_FAILOVER`（备用模型）、`STICKY_LEVELS` 和 `RESOURCES`。`MODEL_LIMITS` 与 `PRICING` 的 JSON 需要编码为字符串。邮件键为 `XAI_MAIL`、`EMAIL_SMTP`、`EMAIL_PORT`、`EMAIL_AUTH`、`EMAIL_PASS` 和 `EMAIL_SENDER`。`STICKY_SCHEDULER` 只读。
+- 检查 `success` 和 `errors`。部分字段无效时，响应状态为 `200`、`success` 为 `false`，有效字段已保存。全部无效时返回 `400`。
+- `PRICING` 里一个模型是整条替换，没写的字段按 0 算；改价前先读出现有的，把每个字段写全，`Rates` 不能漏。
+- `GET /x-conf` 返回运行状态。`SleepingKeys` 和 `DisabledKeys` 可能含明文上游密钥，请勿转发原始响应。`POST /x-conf` 支持增量修改 `ModelMapper` 和 `LevelMapper`，同步范围由字段和租户成员设置决定。
+- `GET /x-info?user=dev-a`：查询本租户账号详情。必须传 `user` 或 `u`，值为 ID 或账号名。
+
+### 做事的规矩
+
+- 发放或扣回额度、停用、删除、改上游 Key、改租户配置和价格，动手前把要做的事说给用户，得到同意再做；能预演的先预演。
+- 需要提到密钥或上游 Key 时，只显示末尾几位。
+- 每个字段、默认值和错误文本的完整说明：https://xsirouter.com/docs/api-reference/
+
+## English
+
+### What you need
+
+- Use the deployment's `base_url` without `/v1`. Append the paths below to this URL.
+- Send a 51-character key starting with `sk-Xvs` in `Authorization: Bearer sk-Xvs…`. For JSON requests, set `Content-Type: application/json`. Keep secret keys out of URLs.
+
+The key grants access to the account and its credit. Keep it out of repositories and logs. Never print it in full.
+
+Start with `GET /dashboard/status`. Check `balance` for available credit, `manage` for account management permissions and `owner` for tenant ownership.
+
+All accounts can use the first section. The tenant owner endpoints in section 2 return `403` when `owner` is `false`.
+
+### Conventions
+
+- XSI settles balances and charges in CNY. Use `final` from `/x-pricing` for billing rates. Dates use `YYYY-MM-DD` and timestamps use RFC 3339.
+- Check both the status code and response body. `401` indicates an invalid key, `403` a permission or access policy restriction, and `429` a rate limit, an exhausted quota or a low balance. Some management errors use JSON. Providers may return their own error formats.
+- Use PascalCase fields such as `CreditGranted` on `/x-users`, `/x-dna`, `/x-keys` and `/x-conf`. Top-level fields on `/dashboard/*`, `/x-info` and `/x-pricing` use snake_case. Preserve field names exactly.
+- Paginate account and upstream key lists with `page` and `size`. The `X-Total-Count` response header gives the total. For `/dashboard/logs`, read `total` in the JSON response.
+- Listing sub-accounts, adjusting credit or deleting accounts may incur management fees. The bill lists them under `XAPI`. The default `XAPI_FEE` is ¥0.012 per charge.
+
+### 1. Accounts
+
+XSI organizes accounts in a tree. A manager can create direct sub-accounts and allocate credit within the limits set by its parent. Management permissions apply to the caller's descendants.
+
+**Calling models**
+
+Use each provider's native request format. Available routes depend on the configured upstreams and account permissions.
+
+- OpenAI: `/v1/chat/completions`, `/v1/responses`, `/v1/embeddings`, `/v1/images/generations` and the rest. An SDK's `base_url` is `{base_url}/v1`.
+- Anthropic: `/v1/messages`. The Anthropic SDK and Claude Code take `{base_url}`, without `/v1`.
+- Gemini: `/v1beta/models/{model}:generateContent` and `:streamGenerateContent?alt=sse`.
+- `GET /v1/models` lists models from the tenant's pricing catalog. Account restrictions and upstream availability still apply.
+- `GET /x-pricing` returns the account's final prices when authenticated.
+
+How to point Codex, Claude Code and other tools at this address: https://xsirouter.com/en/docs/tools/
+
+**Account details and usage**
+
+- `GET /dashboard/status`: identity, balance, `manage`, `owner`, and whether the account is suspended.
+- `GET /dashboard/info`: rate limits, allow-lists, daily and monthly limits, every grant of credit with its expiry (`credit_balance`), and how many accounts it may still open (`user_limit`, `user_n`).
+- `GET /dashboard/live`: `info` plus today's and this month's usage so far.
+- `GET /dashboard/bill`: the bill, by day and by model. `?date=2026-11-18` is one day, `?start=2026-11-01&end=2026-11-18` a range, `?days=7` the last few days.
+- `GET /dashboard/news` retrieves notifications. **Reading personal notices clears them.** Fetch them only when needed.
+- `GET /dashboard/ips` lists up to eight recent caller addresses (IPv6 grouped by `/64`), first and last dates and the latest User-Agent. New IP notifications depend on email delivery.
+
+These still answer when the account is suspended or over its quota.
+
+**Managing sub-accounts**
+
+Check `manage` in `GET /dashboard/status`. The server checks `TPD`, sub-account capability and the `user_api_balance` threshold. Creating an account also requires an available slot. A `403` response explains which requirement failed.
+
+- `POST /x-users`: open an account directly below you.
+
+      {"Email": "dev-a@example.com", "Name": "dev-a", "CreditGranted": 200, "RPM": 60, "TPM": 200000}
+
+  Only `Email` is required. The response includes `User.SecretKey` once. Deliver it through a secure channel. Email delivery depends on the deployment's mail configuration. Check inherited limits after creation.
+- `GET /x-users` lists the accounts directly below you, `GET /x-dna` all descendants. `/x-users/{who}` and `/x-dna/{who}` find one or a branch: `who` is an ID, a name, an email, or a DNA prefix starting with `.` (an account's path in the tree, its `dna` field). The answer is always an array, with keys masked as `*`.
+- `PUT /x-users/{who}`: change a descendant. The usual fields:
+  - `CreditGranted`: positive to add, negative to take back; `Days` is how long that credit lasts. Credit moves out of your own balance, and what you take back returns to you.
+  - `Status`: `false` disables the account.
+  - `DailyLimit`, `HardLimit`: the daily and monthly limits. `RPM`, `RPH`, `RPD`, `TPM`, `TPH`, `TPD`: rate limits. `UserLimit`: how many accounts it may open below itself.
+  - `AllowModels`, `AllowIPs`, `Resources`: allow-lists of models, addresses and API paths, each one string: `"a b"` adds, `"-a"` removes, `"*"` restores the parent's range, `"-*,+a,+b"` replaces the whole list with a and b. `AllowModels` takes `*` wildcards, as in `gpt-6*`.
+
+  An unknown field is answered with `400 Unknown field: X`.
+
+  Take care: when you are not the tenant owner, changing an account aligns its plan settings with your own, and if its `Level` differs from yours its positive balance is cleared first. Read its `Level` with `GET /x-users/{who}` before you change it, and ask your user if it differs.
+- `POST /x-users/batch-credit`: add or take back credit for many descendants.
+
+      {"CreditGranted": 50, "IDs": [7, 9], "DryRun": true}
+
+  `Filters` (`{"level": 2}`, `{"dna": ".1.5."}`) selects them instead. **With neither `IDs` nor `Filters`, it is every descendant.** Always send `"DryRun": true` first, read the result, then send it again without.
+- `DELETE /x-users/{who}`: delete a descendant. It cannot be undone; the accounts below it are not deleted and stay in the tree. Its remaining balance returns to you or is forfeited by rule, and a debt becomes yours.
+- `GET /x-bill`: the combined bill of every descendant, with `usage_users` listing accounts from the most spent down; dates as in `/dashboard/bill`, and `?user=` narrows it to one descendant or one branch.
+- `GET /dashboard/logs`: the management actions this account has taken.
+- `POST /x-news` publishes notifications and `DELETE /x-news` removes them. Use `/x-news/{who}` to target an account.
+
+### 2. The tenant owner
+
+An account with `owner` set to `true` controls the tenant's upstream keys, routing and pricing. Check `manage` separately before managing sub-accounts.
+
+**What differs for the accounts below it**
+
+- Credit is granted outright, without leaving the owner's balance, and lasts a year unless `Days` says otherwise; taking back may leave a negative balance. `FundingType` is `subscription` or `payg`.
+- Only the owner changes an account's `Level` (which group of upstream keys serves it), `Role` (billing mode), `Factor` (price factor) and `LevelMapper`.
+
+**Upstream keys**
+
+These must be called with the owner's own key.
+
+- `GET /x-keys?fields=summary`: list upstream keys, filtered with `level=` or `provider=`. **Without `fields=summary` the answer includes the upstream keys in clear**; always send it.
+- `POST /x-keys`: add one.
+
+      {"Name": "openai-main", "Level": 1, "Provider": "https://api.openai.com", "SecretKey": "sk-proj-…"}
+
+  `Provider` is the upstream base address and `Level` the group it joins (1 when omitted).
+- `PUT /x-keys/{id}`: change some of it; `{"Status": false}` disables it. `DELETE /x-keys/{id}`: delete it.
+- `POST /x-keys/{id}/sleep`, `POST /x-keys/{id}/wake`: rest a key for a while, or wake it.
+
+**Routing, limits and prices**
+
+- `GET /x-config` returns `configs`. `PUT /x-config` accepts string values such as `{"LEVEL_MAPPER":"gpt*=1,claude*=2"}`. Writing a mapping replaces the entire value for that key. Read existing rules first. Send `DELETE /x-config` with `{"keys":["MODEL_FAILOVER"]}` to restore a default.
+- Routing keys include `MODEL_MAPPER` (rename a model), `LEVEL_MAPPER` (select a group), `SWITCH_OVER` (change groups, e.g. `1=3`), `MODEL_FAILOVER` (fallback model), `STICKY_LEVELS` and `RESOURCES`. Encode `MODEL_LIMITS` and `PRICING` as JSON strings. Mail settings are `XAI_MAIL`, `EMAIL_SMTP`, `EMAIL_PORT`, `EMAIL_AUTH`, `EMAIL_PASS` and `EMAIL_SENDER`. `STICKY_SCHEDULER` is read-only.
+- Check `success` and `errors`. A partial update returns `200` with `success` set to `false`. Valid settings have already been saved. If all settings are invalid, the response is `400`.
+- In `PRICING` a model's entry is replaced whole and a field left out counts as 0. Read the current prices first and write every field, `Rates` included.
+- `GET /x-conf` reports runtime state. `SleepingKeys` and `DisabledKeys` may contain plaintext upstream keys. Never share the raw response. `POST /x-conf` accepts incremental changes to `ModelMapper` and `LevelMapper`. Synchronization depends on the field and tenant member settings.
+- `GET /x-info?user=dev-a` looks up an account within this tenant. Supply an ID or account name in `user` or `u`.
+
+### How to work
+
+- Before granting or taking back credit, disabling, deleting, or changing upstream keys, tenant configuration or prices, tell your user what you are about to do and wait for a yes; rehearse first where a dry run exists.
+- When you must mention a key or an upstream key, show only its last few characters.
+- Every field, default and error text in full: https://xsirouter.com/en/docs/api-reference/

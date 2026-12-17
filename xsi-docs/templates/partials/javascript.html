@@ -1,0 +1,34 @@
+<script type="text/javascript" src="{{ get_url(path="js/main.js", cachebust=true) | safe }}" defer></script>
+<script type="text/javascript" src="{{ get_url(path="js/stats.js", cachebust=true) | safe }}" defer></script>
+{% if config.extra.services.broadcast_embed_url %}
+<script>
+  (() => {
+    const media = window.matchMedia("(min-width: 1200px)");
+    const source = "{{ config.extra.services.broadcast_embed_url | safe }}";
+
+    const load = () => {
+      if (!media.matches || window.__xaiBroadcastLoaded || !document.querySelector(".navbar-broadcast")) return;
+      window.__xaiBroadcastLoaded = true;
+      const script = document.createElement("script");
+      script.src = source;
+      script.async = true;
+      script.referrerPolicy = "no-referrer";
+      document.head.appendChild(script);
+    };
+
+    const schedule = () => {
+      if (!media.matches || window.__xaiBroadcastLoaded) return;
+      if (typeof window.requestIdleCallback === "function") {
+        window.requestIdleCallback(load, { timeout: 2000 });
+      } else if (document.readyState === "complete") {
+        window.setTimeout(load, 0);
+      } else {
+        window.addEventListener("load", load, { once: true });
+      }
+    };
+
+    schedule();
+    media.addEventListener?.("change", schedule);
+  })();
+</script>
+{% endif %}

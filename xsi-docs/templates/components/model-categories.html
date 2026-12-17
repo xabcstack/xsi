@@ -1,0 +1,19 @@
+{% component model_categories.detail_label(category, lang) -%}
+  {%- if lang == "zh" -%}
+    {%- if category == "llm" -%}文本模型
+    {%- elif category == "image" -%}图像模型
+    {%- elif category == "audio" -%}音频模型
+    {%- elif category == "embedding" -%}嵌入模型
+    {%- elif category == "rerank" -%}重排模型
+    {%- else -%}模型
+    {%- endif -%}
+  {%- else -%}
+    {%- if category == "llm" -%}Text
+    {%- elif category == "image" -%}Image
+    {%- elif category == "audio" -%}Audio
+    {%- elif category == "embedding" -%}Embedding
+    {%- elif category == "rerank" -%}Rerank
+    {%- else -%}Model
+    {%- endif -%}
+  {%- endif -%}
+{%- endcomponent model_categories.detail_label %}

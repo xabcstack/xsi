@@ -1,0 +1,41 @@
+/*
+  Access-Control-Allow-Origin: *
+
+# HTML routes remain immediately revalidatable.
+/
+  Cache-Control: public, max-age=0, must-revalidate
+/*/
+  Cache-Control: public, max-age=0, must-revalidate
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# These first-party assets are referenced with Zola content hashes.
+/main.css
+  Cache-Control: public, max-age=31536000, immutable
+/js/main.js
+  Cache-Control: public, max-age=31536000, immutable
+/js/copy.js
+  Cache-Control: public, max-age=31536000, immutable
+/js/stats.js
+  Cache-Control: public, max-age=31536000, immutable
+/js/stats-dashboard.js
+  Cache-Control: public, max-age=31536000, immutable
+/js/models.js
+  Cache-Control: public, max-age=31536000, immutable
+/supporters.css
+  Cache-Control: public, max-age=31536000, immutable
+/js/supporters.js
+  Cache-Control: public, max-age=31536000, immutable
+/js/wall.js
+  Cache-Control: public, max-age=31536000, immutable
+
+# Image URLs are intentionally stable, so use a shorter freshness window.
+/images/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/processed_images/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/atom.xml
+  Cache-Control: public, max-age=0, must-revalidate
+/sitemap.xml
+  Cache-Control: public, max-age=0, must-revalidate

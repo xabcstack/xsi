@@ -1,0 +1,152 @@
+# The URL the site will be built for
+base_url = "https://xsirouter.com"
+title = "𝐗𝐒𝐈 𝐑𝐨𝐮𝐭𝐞𝐫"
+description = "XSI Router 是基于开源网关 XSI 的官方按量计费 API，无需自备上游密钥。XSI 采用 Apache License 2.0，可自行部署并免费商用。"
+
+# The site theme to use.
+theme = "xabc"
+
+# The default language; used in feeds and search index
+default_language = "zh"
+
+build_search_index = false
+
+# Whether to automatically compile all Sass files in the sass directory
+compile_sass = true
+
+# Whether to generate a feed file for the site
+generate_feeds = true
+# Keep the discovery feed useful and compact while preserving the latest posts.
+feed_limit = 20
+
+# When set to "true", the generated HTML files are minified.
+minify_html = true
+
+[search]
+# Whether to include the title of the page/section in the index
+include_title = true
+# Whether to include the description of the page/section in the index
+include_description = false
+# Whether to include the rendered content of the page/section in the index
+include_content = true
+
+[markdown]
+# Render emoji in Markdown content
+render_emoji = true
+# Smart punctuation (curly quotes, dashes, etc.)
+smart_punctuation = false
+
+[markdown.highlighting]
+theme = "github-dark"
+
+[extra]
+# Put all your custom variables here
+author = "XSI"
+github = "https://github.com/xabcstack/xsi"
+twitter = "https://x.com/xaixagent"
+email = "ywgx@xabcloud.com"
+# If running on netlify.app site, set to true
+is_netlify = true
+
+# Set HTML file language
+language_code = "zh-CN"
+
+# Set theme-color meta tag for Chrome browser
+theme_color = "#fff"
+
+# More about site's title
+title_separator = "|"   # set as |, -, _, etc
+title_addition = "Pay-as-you-go API and open-source AI gateway"
+
+# Set date format in blog publish metadata
+timeformat = "%B %e, %Y"      # e.g. June 14, 2021
+timezone = "Asia/Shanghai"
+
+# Edit page on reposity or not
+edit_page = true
+docs_repo = "https://github.com/xabcstack/xsi"
+repo_branch = "main"
+
+## Math settings
+math = false
+library = "katex"
+
+[extra.router]
+product_name = "XSI Router"
+site_domain = "xsirouter.com"
+site_url = "https://xsirouter.com"
+manage_url = "https://m.xsirouter.com"
+manage_url_en = "https://m.xsirouter.com/en/"
+admin_url = "https://a.xsirouter.com"
+api_url = "https://api.xsirouter.com"
+status_url = "https://status.xairouter.com"
+support_email = "ywgx@xabcloud.com"
+
+# Shared XABC delivery and analytics services. These are intentionally
+# separate from this site's core API endpoint above.
+[extra.services]
+card_embed_url = "https://card.xairouter.com/embed.js"
+card_feed_url = "https://card.xairouter.com/api/public/feed_d949561dd4914f6e94179f4f7c1f206a"
+card_feed_id = "feed_d949561dd4914f6e94179f4f7c1f206a"
+broadcast_feed_url = "https://broadcast.xairouter.com/feed_main?mode=sequence"
+broadcast_embed_url = "https://broadcast.xairouter.com/embed.js"
+stats_api_url = "https://stats.xairouter.com/stats/pk-c994c1ce749548c8b45c55d21fdfc4cf?limit=10"
+stats_track_url = "https://stats.xairouter.com/track/pk-c994c1ce749548c8b45c55d21fdfc4cf"
+fallback_image = "/images/moon.jpg"
+
+## Open Graph + X Cards
+[extra.open]
+enable = true
+image = "images/icon.png"
+twitter_card = "summary"
+twitter_site = "xaixagent"
+twitter_creator = "xaixagent"
+og_locale = "zh_CN"
+
+## JSON-LD
+[extra.schema]
+type = "Organization"
+logo = "images/icon.png"
+twitter = "https://x.com/xaixagent"
+github = "https://github.com/xabcstack/xsi"
+section = "blog"
+site_links_search_box = false
+
+# Social menu
+[[extra.menu.social]]
+name = "X"
+pre = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 122 94" fill="currentColor"><path d="M106.839,17.513c-0.353,2.875-2.483,4.312-6.392,4.312c-2.014,0-3.795-0.197-5.346-0.594c-0.793-0.298-1.711-0.298-2.754,0 c-3.918,1.041-8.166,3.569-12.744,7.583c-5.245,4.609-9.713,8.922-13.402,12.937c-0.85,0.645-1.176,1.364-0.977,2.156 c2.869,13.284,6.457,22.875,10.768,28.772c0.712,0.942,1.861,0.992,3.445,0.149c4.123-2.23,8.453-5.428,12.991-9.591 c0.285-0.396,0.735-0.447,1.351-0.149c0.283,0.101,0.721,0.397,1.313,0.893c0.135,0.347,0.098,0.645-0.109,0.892 c-4.734,5.751-11.385,11.451-19.954,17.102c-1.224,0.792-2.545,1.189-3.966,1.189c-1.481,0-2.681-0.596-3.6-1.785 c-4.923-6.691-8.745-15.588-11.467-26.691c-0.27-1.189-0.92-1.189-1.955,0c-4.345,5.008-11.123,12.219-20.333,21.637 c-5.19,4.658-9.533,6.988-13.026,6.988c-1.896,0-3.982-2.775-6.261-8.328c-0.135-0.346,0.116-0.693,0.75-1.041 c0.636-0.346,1.178-0.42,1.626-0.223c1.229,0.596,2.676,1.115,4.339,1.563c2.815,0.693,5.019,0.594,6.61-0.299 c3.833-2.279,7.876-5.55,12.13-9.813c3.231-3.171,7.79-8.228,13.676-15.167c0.576-0.842,0.783-1.562,0.621-2.156 c-3.833-13.63-7.358-22.057-10.574-25.279c-0.426-0.396-1.071-0.446-1.936-0.149c-2.479,0.893-5.511,2.677-9.096,5.354 c-0.458,0.348-0.873,0.348-1.243,0l-0.159-0.149c0.006-0.048-0.198-0.322-0.611-0.817c-0.153-0.198-0.218-0.396-0.193-0.595 c0.018-0.148,0.125-0.297,0.321-0.446c4.258-3.816,8.981-7.311,14.167-10.483c1.667-1.041,3.448-1.562,5.343-1.562 c1.479,0,2.67,0.669,3.572,2.007c3.594,5.453,6.816,12.714,9.672,21.785c0.379,1.24,1.078,1.338,2.095,0.297 c5.002-5.056,8.439-8.45,10.312-10.186c4.021-3.816,7.485-6.715,10.395-8.699c5.424-3.667,10.209-5.501,14.354-5.501 C105.09,13.424,107.174,14.788,106.839,17.513z"/></svg>'
+url = "//x.com/xaixagent"
+weight = 10
+
+[[extra.menu.social]]
+name = "GitHub"
+pre = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-github"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"></path></svg>'
+url = "https://github.com/xabcstack/xsi"
+weight = 20
+
+[[extra.menu.social]]
+name = "𝐗𝐒𝐈"
+pre = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 512 512" fill="currentColor" stroke-width="2"><path d="M376.9 175.9c-.3 49.8-31.7 96.2-78.8 113.4-48.2 17.6-102.7 2.8-135.5-36.6-32.4-38.9-36.2-96-10.2-139.1 26-43.3 78.1-66.4 127.7-56.2 49.2 10.1 87.5 50.3 95.5 99.8C376.5 163.4 376.9 169.7 376.9 175.9c.1 9.6 15.1 9.7 15 0-.3-56.7-36-107.9-89.2-127.6-53-19.7-115.2-2.9-151.2 40.7-36.4 44.2-41.7 108.2-11.8 157.4 29.6 48.5 87.3 73.6 142.9 62.8 54.8-10.7 99.1-56.7 107.5-111.9 1.1-7.1 1.7-14.2 1.7-21.3C392 166.3 377 166.3 376.9 175.9zM22.7 469.8c49.5-48.5 111.9-82.8 180.5-94.4 64.5-10.9 131.8-.6 190.7 27.6 35.2 16.9 67.3 39.6 95.3 66.8 6.9 6.7 17.6-3.9 10.6-10.6-51.1-49.4-115.6-85-185.9-97.6-67.8-12.2-137.8-2.8-200.3 26.3C76 405.5 41.8 430.1 12.1 459.2 5.2 465.9 15.8 476.5 22.7 469.8L22.7 469.8z"></path></svg>'
+router_target = "manage"
+weight = 30
+
+[[extra.menu.social]]
+name = "V"
+pre = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"><defs><linearGradient id="vGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#a855f7"/><stop offset="25%" style="stop-color:#c026d3"/><stop offset="50%" style="stop-color:#e11d48"/><stop offset="75%" style="stop-color:#f43f5e"/><stop offset="100%" style="stop-color:#fb7185"/></linearGradient></defs><path d="M2 4h4l6 14L18 4h4L12 22 2 4z" fill="url(#vGrad)"/></svg>'
+url = "https://v.xabclabs.com/"
+weight = 40
+
+[[extra.footer.nav]]
+name = "Privacy"
+url = "/privacy-policy/"
+weight = 10
+
+[[extra.footer.nav]]
+name = "Terms of Service"
+url = "/tos/"
+weight = 20
+
+[languages.en]
+title = "𝐗𝐒𝐈 𝐑𝐨𝐮𝐭𝐞𝐫"
+description = "XSI Router provides a pay-as-you-go API for OpenAI, Anthropic, Gemini and DeepSeek without requiring provider keys. Self-host XSI for free under Apache-2.0, including for commercial use."

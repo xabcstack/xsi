@@ -1,0 +1,32 @@
+{# Default section.html template #}
+
+{% extends "base.html" %}
+
+{% block seo %}
+  {{ super() }}
+{% endblock seo %}
+
+{% block body %}
+  {% if section.extra.class %}
+    {% set page_class = section.extra.class %}
+  {% else %}
+    {% set page_class = "page list" %}
+  {% endif %}
+{% endblock body %}
+
+{% block content %}
+<div class="wrap container" role="document">
+  <div class="content">
+    <div class="row justify-content-center">
+      <div class="page-column{% if section.extra.wide %} page-column--wide{% endif %}">
+        <article>
+          <div class="page-header">
+            <h1>{{ section.title }}</h1>
+          </div>
+          {{ section.content | replace(from="<table>", to='<div class="table-wrap"><table>') | replace(from="</table>", to="</table></div>") | safe }}
+        </article>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

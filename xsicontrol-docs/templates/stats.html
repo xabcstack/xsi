@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block seo %}
+  {{ super() }}
+{% endblock seo %}
+
+{% block body %}
+  {% set page_class = "stats-page" %}
+{% endblock body %}
+
+{% block content %}
+{% set is_en = lang == "en" %}
+<main
+  id="stats-dashboard"
+  class="container stats-dashboard"
+  data-api="{{ config.extra.services.stats_api_url | safe }}"
+  data-lang="{% if is_en %}en{% else %}zh{% endif %}"
+  aria-busy="true"
+>
+  <header class="stats-header">
+    <div class="stats-heading">
+      <h1>{{ section.title }}</h1>
+      {% if section.extra.lead %}
+        <p>{{ section.extra.lead }}</p>
+      {% endif %}
+    </div>
+
+    <dl class="stats-summary" aria-label="{% if is_en %}Network totals{% else %}网络累计数据{% endif %}">
+      <div>
+        <dt>{% if is_en %}Visits{% else %}累计访问{% endif %}</dt>
+        <dd id="stats-total-visits">—</dd>
+      </div>
+      <div>
+        <dt>{% if is_en %}Pages{% else %}页面{% endif %}</dt>
+        <dd id="stats-total-pages">—</dd>
+      </div>
+      <div>
+        <dt>{% if is_en %}Sources{% else %}来源{% endif %}</dt>
+        <dd id="stats-total-referers">—</dd>
+      </div>
+    </dl>
+  </header>
+
+  <div id="stats-state" class="stats-state" data-state="loading" role="status" aria-live="polite" aria-atomic="true">
+    <span id="stats-state-message">{% if is_en %}Loading network statistics…{% else %}正在加载网络统计…{% endif %}</span>
+    <button id="stats-retry" class="stats-retry" type="button" hidden>
+      {% if is_en %}Retry{% else %}重试{% endif %}
+    </button>
+  </div>
+
+  <div id="stats-content">
+    <section class="stats-panel stats-trend" aria-labelledby="stats-trend-heading">
+      <header class="stats-panel-header">
+        <div>
+          <h2 id="stats-trend-heading">{% if is_en %}Last 30 days{% else %}近 30 日趋势{% endif %}</h2>
+          <p id="stats-trend-timezone">{% if is_en %}Daily visits · Asia/Shanghai{% else %}每日访问量 · Asia/Shanghai{% endif %}</p>
+        </div>
+        <dl class="stats-periods" aria-label="{% if is_en %}Recent visit totals{% else %}近期访问量{% endif %}">
+          <div>
+            <dt>{% if is_en %}Today{% else %}今日{% endif %}</dt>
+            <dd id="stats-trend-today">—</dd>
+          </div>
+          <div>
+            <dt>{% if is_en %}7 days{% else %}7 日{% endif %}</dt>
+            <dd id="stats-trend-seven">—</dd>
+          </div>
+          <div>
+            <dt>{% if is_en %}30 days{% else %}30 日{% endif %}</dt>
+            <dd id="stats-trend-thirty">—</dd>
+          </div>
+        </dl>
+      </header>
+
+      <div class="stats-trend-body">
+        <div id="stats-trend-chart" class="stats-trend-chart" hidden>
+          <div id="stats-trend-scale" class="stats-trend-scale" aria-hidden="true"></div>
+          <div
+            id="stats-trend-plot"
+            class="stats-trend-plot"
+            tabindex="0"
+            role="group"
+            aria-label="{% if is_en %}Daily visits over the last 30 days. Use the left and right arrow keys to read each day.{% else %}近 30 日每日访问趋势，可用左右方向键逐日查看{% endif %}"
+            aria-describedby="stats-trend-description"
+          >
+            <div id="stats-trend-grid" class="stats-trend-grid" aria-hidden="true"></div>
+            <div class="stats-trend-reveal" aria-hidden="true">
+              <svg viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+                <defs>
+                  <linearGradient id="stats-trend-fill" x1="0" x2="0" y1="0" y2="1">
+                    <stop offset="0%" stop-color="currentColor" stop-opacity="0.18"></stop>
+                    <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+                  </linearGradient>
+                </defs>
+                <path id="stats-trend-area" class="stats-trend-area"></path>
+                <path id="stats-trend-line" class="stats-trend-line" vector-effect="non-scaling-stroke"></path>
+                <path id="stats-trend-open" class="stats-trend-line stats-trend-open" vector-effect="non-scaling-stroke"></path>
+              </svg>
+            </div>
+            <span id="stats-trend-end" class="stats-trend-dot stats-trend-end" aria-hidden="true"></span>
+            <div id="stats-trend-cursor" class="stats-trend-cursor" aria-hidden="true" hidden>
+              <span class="stats-trend-rule"></span>
+              <span class="stats-trend-dot"></span>
+              <div class="stats-trend-tip">
+                <strong id="stats-trend-tip-value"></strong>
+                <span id="stats-trend-tip-date"></span>
+              </div>
+            </div>
+          </div>
+          <div id="stats-trend-axis" class="stats-trend-axis" aria-hidden="true"></div>
+          <p id="stats-trend-description" class="visually-hidden"></p>
+          <p id="stats-trend-live" class="visually-hidden" aria-live="polite"></p>
+          <div class="visually-hidden">
+            <table>
+              <caption>{% if is_en %}Daily visits over the last 30 days{% else %}近 30 日每日访问量{% endif %}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">{% if is_en %}Date{% else %}日期{% endif %}</th>
+                  <th scope="col">{% if is_en %}Visits{% else %}访问量{% endif %}</th>
+                </tr>
+              </thead>
+              <tbody id="stats-trend-table"></tbody>
+            </table>
+          </div>
+        </div>
+        <p id="stats-trend-empty" class="stats-panel-empty" hidden>
+          {% if is_en %}No trend data is available yet.{% else %}暂时没有趋势数据{% endif %}
+        </p>
+      </div>
+    </section>
+
+    <div class="stats-rankings">
+      <section class="stats-panel stats-pages" aria-labelledby="stats-pages-heading">
+        <header class="stats-panel-header">
+          <div>
+            <h2 id="stats-pages-heading">{% if is_en %}Popular pages{% else %}热门页面{% endif %}</h2>
+            <p id="stats-pages-coverage"></p>
+          </div>
+          <span class="stats-panel-limit">Top 10</span>
+        </header>
+        <ol id="stats-pages-list" class="stats-ranking"></ol>
+        <div id="stats-pages-rest" class="stats-ranking-rest" hidden></div>
+        <p id="stats-pages-empty" class="stats-panel-empty" hidden>
+          {% if is_en %}No page data is available yet.{% else %}暂时没有页面数据{% endif %}
+        </p>
+      </section>
+
+      <section class="stats-panel stats-referers" aria-labelledby="stats-referers-heading">
+        <header class="stats-panel-header">
+          <div>
+            <h2 id="stats-referers-heading">{% if is_en %}Traffic sources{% else %}访问来源{% endif %}</h2>
+            <p id="stats-referers-coverage"></p>
+          </div>
+          <span class="stats-panel-limit">Top 10</span>
+        </header>
+        <ol id="stats-referers-list" class="stats-ranking"></ol>
+        <div id="stats-referers-rest" class="stats-ranking-rest" hidden></div>
+        <p id="stats-referers-empty" class="stats-panel-empty" hidden>
+          {% if is_en %}No referral data is available yet.{% else %}暂时没有来源数据{% endif %}
+        </p>
+      </section>
+    </div>
+  </div>
+</main>
+<script src="{{ get_url(path="js/stats-dashboard.js", cachebust=true) | safe }}" defer></script>
+{% endblock content %}
