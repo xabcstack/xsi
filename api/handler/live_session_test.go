@@ -155,14 +155,22 @@ func TestLivePrimaryWSRoutesFirstFrameAndMeters(t *testing.T) {
 	t.Cleanup(upstream.Close)
 	env, user, _, gateway := newLiveTestGateway(t, upstream.URL)
 	conn := liveTestDial(t, gateway.URL, "/v1/v1/live/sessions")
-	if err := conn.WriteMessage(websocket.TextMessage, []byte(`{"type":"session.start","event_id":"start_1","session":{"model":"voice-alias","instructions":"say hello","audio":{"output":{"voice":"marin"}},"delegation":{"type":"responses","responses":{"model":"gpt-5.6-luna"}}}}`)); err != nil {
+	start := `{"type":"session.start","event_id":"start_1","session":{
+		"model":"voice-alias","instructions":"say hello","speech_eagerness":"low",
+		"audio":{"output":{"voice":"tanyang"}},
+		"delegation":{"type":"responses","responses":{"model":"gpt-5.6-luna"}}
+	}}`
+	if err := conn.WriteMessage(websocket.TextMessage, []byte(start)); err != nil {
 		t.Fatal(err)
 	}
 	if got := gjson.GetBytes(liveTestRead(t, conn), "type").String(); got != "session.started" {
 		t.Fatalf("first event %q", got)
 	}
 	first := <-received
-	if gjson.GetBytes(first, "session.model").String() != liveModel || gjson.GetBytes(first, "session.audio.output.voice").String() != "marin" || gjson.GetBytes(first, "event_id").String() != "start_1" {
+	if gjson.GetBytes(first, "session.model").String() != liveModel ||
+		gjson.GetBytes(first, "session.speech_eagerness").String() != "low" ||
+		gjson.GetBytes(first, "session.audio.output.voice").String() != "tanyang" ||
+		gjson.GetBytes(first, "event_id").String() != "start_1" {
 		t.Fatalf("wrong first frame: %s", first)
 	}
 	if _, err := loadLiveBinding("live_ws_1", user); err != nil {

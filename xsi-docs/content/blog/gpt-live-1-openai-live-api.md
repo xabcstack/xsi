@@ -1,9 +1,9 @@
 +++
-title = "gpt-live-1.1 接入指南：用 OpenAI 官方 Live API 调用全双工语音"
-description = "在 XSI Router 上按 OpenAI 官方 Live API 调用 gpt-live-1.1：会话配置、WebSocket 与 WebRTC 示例、事件、报错与计费。注册充值即可使用，无需自备上游 Key。"
+title = "gpt-live-1.2 接入指南：用 OpenAI 官方 Live API 调用全双工语音"
+description = "在 XSI Router 上按 OpenAI 官方 Live API 调用 gpt-live-1.2：会话配置、WebSocket 与 WebRTC 示例、事件、报错与计费。注册充值即可使用，无需自备上游 Key。"
 draft = false
 date = 2026-11-20T00:00:00+00:00
-updated = 2026-12-03T00:00:00+00:00
+updated = 2026-12-18T00:00:00+00:00
 [extra]
 image = "/images/openai-realtime-api-ga-blog-header.webp"
 author = "XSI 技术团队"
@@ -11,15 +11,15 @@ author = "XSI 技术团队"
 
 {{ <image src="/images/openai-realtime-api-ga-blog-header.webp" alt="OpenAI 实时语音波形与在线助手界面" caption="配图：OpenAI Realtime API" /> }}
 
-`gpt-live-1.1` 是 OpenAI 的**全双工语音模型**：它能同时听和说，用户可以随时插话，模型自己判断什么时候停、什么时候接；需要推理、查资料或调用工具时，再把任务交给后端模型。它适合语音客服、电话机器人、语音助手、陪练和导览这类需要来回对话的场景。
+`gpt-live-1.2` 是 OpenAI 的**全双工语音模型**：它能同时听和说，用户可以随时插话，模型自己判断什么时候停、什么时候接；需要推理、查资料或调用工具时，再把任务交给后端模型。它适合语音客服、电话机器人、语音助手、陪练和导览这类需要来回对话的场景。
 
-在 [XSI Router](https://xsirouter.com) 上，`gpt-live-1.1` 按 **OpenAI 官方 Live API** 提供：接口、请求体和事件与 [OpenAI 官方文档](https://developers.openai.com/api/docs/guides/live)一致，只需把地址换成 `api.xsirouter.com`、Key 换成本站 Key。上游由平台提供，**注册充值即可使用，无需自备 OpenAI Key**。
+在 [XSI Router](https://xsirouter.com) 上，`gpt-live-1.2` 按 **OpenAI 官方 Live API** 提供：接口、请求体和事件与 [OpenAI 官方文档](https://developers.openai.com/api/docs/guides/live)一致，只需把地址换成 `api.xsirouter.com`、Key 换成本站 Key。上游由平台提供，**注册充值即可使用，无需自备 OpenAI Key**。
 
 ## 一、接入参数
 
 | 参数 | 本站取值 |
 | --- | --- |
-| 模型 | `gpt-live-1.1` |
+| 模型 | `gpt-live-1.2` |
 | WebSocket | `wss://api.xsirouter.com/v1/live/sessions`，连接后首帧发送 `session.start` |
 | WebRTC 创建会话 | `POST https://api.xsirouter.com/v1/live/sessions`，JSON 请求体包含 `session` 与 `transport` |
 | 附着同一会话（sideband） | `wss://api.xsirouter.com/v1/live/sessions/{id}/attach` |
@@ -29,7 +29,7 @@ author = "XSI 技术团队"
 通用要求：
 
 - **API Key 只能放在服务端**，不要写进浏览器或 App。浏览器端用 WebRTC，由你的后端代为创建会话。
-- `gpt-live-1.1` 只支持 Live 接口。`/v1/chat/completions`、`/v1/responses` 和 Realtime 接口都不能调用它。
+- `gpt-live-1.2` 只支持 Live 接口。`/v1/chat/completions`、`/v1/responses` 和 Realtime 接口都不能调用它。
 - 收到 HTTP `201` 只说明会话已创建。**完整的成功标准是：会话开始、用户语音被转写、能听到模型的回复。**
 
 ## 二、调用方式
@@ -38,9 +38,10 @@ author = "XSI 技术团队"
 
 | 字段 | 说明 |
 | --- | --- |
-| `model` | 必填，`gpt-live-1.1`；启动后不能修改 |
+| `model` | 必填，`gpt-live-1.2`；启动后不能修改 |
 | `instructions` | 对话指令 |
-| `audio.output.voice` | 音色，默认 `marin` |
+| `audio.output.voice` | 默认为 `marin`。普通话可选 `tanyang` 或 `bailin`。 |
+| `speech_eagerness` | 启动时设置。取 `low` 时可留出更长的停顿，取 `high` 时模型更早接话，默认为 `medium`。 |
 | `audio.format` | **仅 WebSocket 需要**，如 `{"type": "audio/pcm", "rate": 24000}`；WebRTC 由 SDP 协商，不要设置 |
 | `delegation` | 可选，`client` 或 `responses`，用于把推理和工具调用交给后端 |
 
@@ -75,7 +76,7 @@ async def main(path="question_24k.wav"):
         await ws.send(json.dumps({
             "type": "session.start",
             "session": {
-                "model": "gpt-live-1.1",
+                "model": "gpt-live-1.2",
                 "instructions": "你是一个简洁友好的语音助手，用一句话回答。",
                 "audio": {
                     "format": {"type": "audio/pcm", "rate": 24000},
@@ -163,7 +164,7 @@ app.post("/session", async (req, res) => {
     },
     body: JSON.stringify({
       session: {
-        model: "gpt-live-1.1",
+        model: "gpt-live-1.2",
         instructions: "你是一个简洁友好的中文语音助手。",
         audio: { output: { voice: "marin" } },
       },
@@ -237,14 +238,14 @@ WebRTC 下**不要**在数据通道上发送 `session.start` 或 `session.input_
 | 模型回复 | 转写与语音输出正常 | 转写与远端音轨正常 |
 | 结束 | `session.closed`，原因 `close_requested` | 同左 |
 
-WebSocket 验证使用的就是上面的 Python 脚本；WebRTC 验证使用 Python 的 aiortc 客户端，上面的 Node.js 与浏览器代码按相同流程编写，部署前请在自己的浏览器中再验证一次。委派后端、中文语音和打断未在本次验证范围内。
+以上验证早于 GPT-Live-1.2 发布。WebSocket 使用当时版本的 Python 脚本，WebRTC 使用 Python 的 aiortc 客户端。部署前请在自己的浏览器中验证新版示例。当时未测试委派后端、中文语音和打断。
 
 ## 三、常见报错
 
 | 报错 | 原因 | 处理 |
 | --- | --- | --- |
 | HTTP `401` | Key 无效，或 Key 与 API 站点不匹配 | 检查 `Authorization` 请求头与 Key |
-| `400 Public Live sessions require gpt-live-1.1` | `session.model` 不是 `gpt-live-1.1` | 把模型设为 `gpt-live-1.1` |
+| `400 Public Live sessions require gpt-live-1.2` | `session.model` 不是 `gpt-live-1.2` | 把模型设为 `gpt-live-1.2` |
 | `400 Live sessions do not accept query parameters; put the model in session.start` | WebSocket 地址带了查询参数 | 去掉查询参数，模型写在 `session.start` 中 |
 | `400 Live requires transport.type=webrtc and transport.sdp` | WebRTC 请求体缺少 `transport` | 按示例提交 `transport.type` 与浏览器生成的 `transport.sdp` |
 | 账号余额或额度不足 | 未充值或额度用尽 | 在[控制台](https://manage.xsirouter.com)充值 |
@@ -267,7 +268,7 @@ WebSocket 验证使用的就是上面的 Python 脚本；WebRTC 验证使用 Pyt
 
 ## 参考资料
 
-- [GPT-Live-1.1 模型页 | OpenAI](https://developers.openai.com/api/docs/models/gpt-live-1.1)
+- [GPT-Live-1.2 模型页 | OpenAI](https://developers.openai.com/api/docs/models/gpt-live-1.2)
 - [Live 入门指南 | OpenAI](https://developers.openai.com/api/docs/guides/live)
 - [Managing GPT-Live sessions | OpenAI](https://developers.openai.com/api/docs/guides/live-conversations)
 - [WebSocket 指南（Live）| OpenAI](https://developers.openai.com/api/docs/guides/voice-websockets?api=live)

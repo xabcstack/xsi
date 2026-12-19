@@ -90,7 +90,7 @@ POST /v1/realtime/client_secrets
 
 ## Live 会话
 
-Live 是面向 `gpt-live-1.1` 的实时会话接口，按时长计费。WebRTC 会话在上游建会成功后起计 15 秒，之后按累计时长抵扣；主 WebSocket 按上游上报的秒数计费；委托给其他模型的 Token 与工具费用另计。
+Live 是面向 `gpt-live-1.2` 的实时会话接口，按时长计费。WebRTC 会话在上游建会成功后起计 15 秒，之后按累计时长抵扣；主 WebSocket 按上游上报的秒数计费；委托给其他模型的 Token 与工具费用另计。
 
 **WebRTC（HTTP）**
 
@@ -107,9 +107,9 @@ wss://<API 域名>/v1/live/sessions
 wss://<API 域名>/v1/live/sessions/{id}/attach
 ```
 
-- 主连接（`/v1/live/sessions`）升级后，须在 30 秒内发送首帧 `{"type": "session.start", "session": {"model": "gpt-live-1.1"}}`；附着连接（`/attach`）直接使用已有会话，不能再发送 `session.start`。
+- 主连接（`/v1/live/sessions`）升级后，须在 30 秒内发送首帧 `{"type": "session.start", "session": {"model": "gpt-live-1.2"}}`；附着连接（`/attach`）直接使用已有会话，不能再发送 `session.start`。
 - 不接受查询参数，否则返回 `400 Live sessions do not accept query parameters; put the model in session.start`。
-- 映射后的模型必须是 `gpt-live-1.1`。WebRTC 建会以 HTTP `400 Public Live sessions require gpt-live-1.1` 返回；WebSocket 升级后发生的错误以错误事件与关闭帧报告。
+- 映射后的模型必须是 `gpt-live-1.2`。WebRTC 建会以 HTTP `400 Public Live sessions require gpt-live-1.2` 返回；WebSocket 升级后发生的错误以错误事件与关闭帧报告。
 - 仅使用 OpenAI 上游 Key，或 `config.provider_type` 为 `openai-live` 的兼容上游。
 
 ## DeepSeek 语音合成 WebSocket

@@ -1,9 +1,9 @@
 +++
-title = "gpt-live-1.1 Guide: Full-Duplex Voice Through the OpenAI Live API"
-description = "Call gpt-live-1.1 on XSI Router with the official OpenAI Live API: session configuration, WebSocket and WebRTC examples, events, errors and billing. Sign up and top up to start; no upstream key of your own is needed."
+title = "gpt-live-1.2 Guide: Full-Duplex Voice Through the OpenAI Live API"
+description = "Call gpt-live-1.2 on XSI Router with the official OpenAI Live API: session configuration, WebSocket and WebRTC examples, events, errors and billing. Sign up and top up to start; no upstream key of your own is needed."
 draft = false
 date = 2026-11-20T00:00:00+00:00
-updated = 2026-12-03T00:00:00+00:00
+updated = 2026-12-18T00:00:00+00:00
 [extra]
 image = "/images/openai-realtime-api-ga-blog-header.webp"
 author = "XSI Technical Team"
@@ -11,15 +11,15 @@ author = "XSI Technical Team"
 
 {{ <image src="/images/openai-realtime-api-ga-blog-header.webp" alt="OpenAI realtime voice waveform and an online assistant interface" caption="Image: OpenAI Realtime API" /> }}
 
-`gpt-live-1.1` is OpenAI's **full-duplex voice model**: it listens and speaks at the same time, users can interrupt at any moment, and the model decides when to stop and when to answer; for reasoning, lookups or tool calls it hands the task to a backend model. It fits voice customer service, phone bots, voice assistants, tutoring and guided tours, where people and machines talk back and forth.
+`gpt-live-1.2` is OpenAI's **full-duplex voice model**: it listens and speaks at the same time, users can interrupt at any moment, and the model decides when to stop and when to answer; for reasoning, lookups or tool calls it hands the task to a backend model. It fits voice customer service, phone bots, voice assistants, tutoring and guided tours, where people and machines talk back and forth.
 
-On [XSI Router](https://xsirouter.com), `gpt-live-1.1` is offered through the **official OpenAI Live API**: endpoints, request bodies and events match the [OpenAI documentation](https://developers.openai.com/api/docs/guides/live); only the address changes to `api.xsirouter.com` and the key to your XSI key. The upstream is provided by the platform, so **sign up and top up to start, with no OpenAI key of your own**.
+On [XSI Router](https://xsirouter.com), `gpt-live-1.2` is offered through the **official OpenAI Live API**: endpoints, request bodies and events match the [OpenAI documentation](https://developers.openai.com/api/docs/guides/live); only the address changes to `api.xsirouter.com` and the key to your XSI key. The upstream is provided by the platform, so **sign up and top up to start, with no OpenAI key of your own**.
 
 ## 1. Parameters
 
 | Parameter | Value |
 | --- | --- |
-| Model | `gpt-live-1.1` |
+| Model | `gpt-live-1.2` |
 | WebSocket | `wss://api.xsirouter.com/v1/live/sessions`, first frame `session.start` |
 | WebRTC session creation | `POST https://api.xsirouter.com/v1/live/sessions`, JSON body with `session` and `transport` |
 | Attach to the session (sideband) | `wss://api.xsirouter.com/v1/live/sessions/{id}/attach` |
@@ -29,7 +29,7 @@ On [XSI Router](https://xsirouter.com), `gpt-live-1.1` is offered through the **
 General rules:
 
 - **Keep the API key on your server.** Never put it in a browser or an app. Browsers use WebRTC, with your backend creating the session.
-- `gpt-live-1.1` supports the Live API only. `/v1/chat/completions`, `/v1/responses` and the Realtime API cannot call it.
+- `gpt-live-1.2` supports the Live API only. `/v1/chat/completions`, `/v1/responses` and the Realtime API cannot call it.
 - HTTP `201` only means the session was created. **Full success means the session starts, the user's speech is transcribed, and you can hear the model's reply.**
 
 ## 2. How to call it
@@ -38,9 +38,10 @@ General rules:
 
 | Field | Description |
 | --- | --- |
-| `model` | Required, `gpt-live-1.1`; cannot be changed after start |
+| `model` | Required, `gpt-live-1.2`; cannot be changed after start |
 | `instructions` | Conversation instructions |
-| `audio.output.voice` | Voice, default `marin` |
+| `audio.output.voice` | Defaults to `marin`. For Mandarin, try `tanyang` or `bailin`. |
+| `speech_eagerness` | Choose `low` for longer pauses, `medium` (default), or `high` for earlier replies. Set it at startup. |
 | `audio.format` | **WebSocket only**, for example `{"type": "audio/pcm", "rate": 24000}`; WebRTC negotiates it in SDP, so do not set it |
 | `delegation` | Optional, `client` or `responses`, hands reasoning and tool calls to a backend |
 
@@ -75,7 +76,7 @@ async def main(path="question_24k.wav"):
         await ws.send(json.dumps({
             "type": "session.start",
             "session": {
-                "model": "gpt-live-1.1",
+                "model": "gpt-live-1.2",
                 "instructions": "You are a concise, friendly voice assistant. Answer in one sentence.",
                 "audio": {
                     "format": {"type": "audio/pcm", "rate": 24000},
@@ -163,7 +164,7 @@ app.post("/session", async (req, res) => {
     },
     body: JSON.stringify({
       session: {
-        model: "gpt-live-1.1",
+        model: "gpt-live-1.2",
         instructions: "You are a concise, friendly voice assistant.",
         audio: { output: { voice: "marin" } },
       },
@@ -237,14 +238,14 @@ On November 20, 2026 we verified both WebSocket and WebRTC through `api.xsiroute
 | Model reply | Transcript and audio output normal | Transcript and remote audio track normal |
 | End | `session.closed`, reason `close_requested` | Same |
 
-The WebSocket check used the Python script above; the WebRTC check used a Python aiortc client, and the Node.js and browser code above follow the same flow, so please verify it in your own browser before deploying. Delegation, Chinese speech and interruptions were outside this check.
+These checks predate GPT-Live-1.2. We used an earlier version of the Python script for WebSocket and a Python aiortc client for WebRTC. Test the updated example in your browser before deploying. The checks did not cover delegation, Chinese speech or interruptions.
 
 ## 3. Common errors
 
 | Error | Cause | Fix |
 | --- | --- | --- |
 | HTTP `401` | Invalid key, or the key does not belong to this API site | Check the `Authorization` header and the key |
-| `400 Public Live sessions require gpt-live-1.1` | `session.model` is not `gpt-live-1.1` | Set the model to `gpt-live-1.1` |
+| `400 Public Live sessions require gpt-live-1.2` | `session.model` is not `gpt-live-1.2` | Set the model to `gpt-live-1.2` |
 | `400 Live sessions do not accept query parameters; put the model in session.start` | The WebSocket URL has query parameters | Remove them and put the model in `session.start` |
 | `400 Live requires transport.type=webrtc and transport.sdp` | The WebRTC body has no `transport` | Send `transport.type` and the browser's `transport.sdp` as in the example |
 | Insufficient balance or quota | Not topped up, or the quota is used up | Top up in the [console](https://manage.xsirouter.com) |
@@ -267,7 +268,7 @@ The upstream OpenAI key is provided by the platform, so you do not need an OpenA
 
 ## References
 
-- [GPT-Live-1.1 model page | OpenAI](https://developers.openai.com/api/docs/models/gpt-live-1.1)
+- [GPT-Live-1.2 model page | OpenAI](https://developers.openai.com/api/docs/models/gpt-live-1.2)
 - [Live getting started | OpenAI](https://developers.openai.com/api/docs/guides/live)
 - [Managing GPT-Live sessions | OpenAI](https://developers.openai.com/api/docs/guides/live-conversations)
 - [WebSocket guide (Live) | OpenAI](https://developers.openai.com/api/docs/guides/voice-websockets?api=live)

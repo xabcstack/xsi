@@ -52,7 +52,7 @@ XSI 按上游返回的真实用量实时计费：Token、缓存、图片、视�
   },
   "ImgPricing": {"grok-imagine-image-quality": {"Sizes": {"1k": 0.05, "2k": 0.07}, "InputImage": 0.01, "Rates": 7}},
   "VideoPricing": {"grok-imagine-video": {"Resolutions": {"480p": 0.05, "720p": 0.07}, "InputImage": 0.002, "Rates": 7}},
-  "AudioPricing": {"gpt-live-1.1": {"Unit": "per_minute", "Input": 0.05, "Rates": 7}}
+  "AudioPricing": {"gpt-live-1.2": {"Unit": "per_minute", "Input": 0.05, "Rates": 7}}
 }
 ```
 

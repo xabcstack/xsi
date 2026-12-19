@@ -363,7 +363,7 @@
 	},
 	"FineTuningPricing": {},
 	"AudioPricing": {
-		"gpt-live-1.1": {
+		"gpt-live-1.2": {
 			"Unit": "per_minute",
 			"Input": 0.05,
 			"Rates": 7

@@ -66,7 +66,7 @@ top = false
 | `413` | `request body too large` |
 | `400` | `Error reading request body: ...`、`error parsing multipart form: ...`、`Error creating <encoding> reader: ...` |
 | `400` | `invalid video request_id` |
-| `400` | `Live sessions do not accept query parameters; put the model in session.start`、`Public Live sessions require gpt-live-1.1` |
+| `400` | `Live sessions do not accept query parameters; put the model in session.start`、`Public Live sessions require gpt-live-1.2` |
 | `404` | `404 page not found`（未知的 `/dashboard/*` 路径） |
 
 ## 上游与可用性

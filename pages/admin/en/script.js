@@ -208,7 +208,7 @@ class XAIAdminManager {
         provider: "https://api.xairouter.com",
         label: "XAI Router · https://api.xairouter.com",
         secretPlaceholder: "sk-... (XAI Router API Key)",
-        hint: "Use for the XAI Router aggregator. Provider should use the unified API base URL and supports official OpenAI / Anthropic paths. For gpt-live-1.1 voice, add a separate key with the OpenAI Live-compatible upstream type in the gpt-live-1.1 level.",
+        hint: "Use for the XAI Router aggregator. Provider should use the unified API base URL and supports official OpenAI / Anthropic paths. For gpt-live-1.2 voice, add a separate key with the OpenAI Live-compatible upstream type in the gpt-live-1.2 level.",
         match: (value) => value.includes("api.xairouter.com"),
       },
       {

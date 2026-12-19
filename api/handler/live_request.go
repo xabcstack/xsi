@@ -14,7 +14,7 @@ const liveSessionsPath = "/v1/live/sessions"
 
 // liveModel is the only public model a Live session can map to; its
 // AudioPricing entry in pricing.json must use the same name.
-const liveModel = "gpt-live-1.1"
+const liveModel = "gpt-live-1.2"
 
 func isLiveSessionPath(path string) bool {
 	if !strings.Contains(path, "/live/sessions") {

@@ -217,7 +217,7 @@ class XAIAdminManager {
         provider: "https://api.xairouter.com",
         label: "XAI Router · https://api.xairouter.com",
         secretPlaceholder: "sk-...（XAI Router API Key）",
-        hint: "适用于 XAI Router 聚合路由，Provider 请填写统一 API Base URL，兼容 OpenAI / Anthropic 官方路径。用于 gpt-live-1.1 语音时，另建一个 Key，配置类型选 OpenAI Live 兼容上游，并放到 gpt-live-1.1 所在档位。",
+        hint: "适用于 XAI Router 聚合路由，Provider 请填写统一 API Base URL，兼容 OpenAI / Anthropic 官方路径。用于 gpt-live-1.2 语音时，另建一个 Key，配置类型选 OpenAI Live 兼容上游，并放到 gpt-live-1.2 所在档位。",
         match: (value) => value.includes("api.xairouter.com"),
       },
       {

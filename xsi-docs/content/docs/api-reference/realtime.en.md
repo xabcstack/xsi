@@ -90,7 +90,7 @@ Passed through to the upstream. The model name used for routing, permissions and
 
 ## Live sessions
 
-Live is the realtime session API for `gpt-live-1.1`, billed by duration. A WebRTC session is charged 15 seconds once the upstream session is created successfully, and that amount is then offset against the accumulated duration; the main WebSocket is billed by the seconds reported upstream; tokens and tool fees for work delegated to other models are billed separately.
+Live is the realtime session API for `gpt-live-1.2`, billed by duration. A WebRTC session is charged 15 seconds once the upstream session is created successfully, and that amount is then offset against the accumulated duration; the main WebSocket is billed by the seconds reported upstream; tokens and tool fees for work delegated to other models are billed separately.
 
 **WebRTC (HTTP)**
 
@@ -107,9 +107,9 @@ wss://<API domain>/v1/live/sessions
 wss://<API domain>/v1/live/sessions/{id}/attach
 ```
 
-- After the main connection (`/v1/live/sessions`) is upgraded, the first frame `{"type": "session.start", "session": {"model": "gpt-live-1.1"}}` must be sent within 30 seconds; an attach connection (`/attach`) uses the existing session directly and cannot send `session.start` again.
+- After the main connection (`/v1/live/sessions`) is upgraded, the first frame `{"type": "session.start", "session": {"model": "gpt-live-1.2"}}` must be sent within 30 seconds; an attach connection (`/attach`) uses the existing session directly and cannot send `session.start` again.
 - Query parameters are not accepted; otherwise XSI returns `400 Live sessions do not accept query parameters; put the model in session.start`.
-- The mapped model must be `gpt-live-1.1`. WebRTC session creation returns HTTP `400 Public Live sessions require gpt-live-1.1`; errors after a WebSocket upgrade are reported as error events and close frames.
+- The mapped model must be `gpt-live-1.2`. WebRTC session creation returns HTTP `400 Public Live sessions require gpt-live-1.2`; errors after a WebSocket upgrade are reported as error events and close frames.
 - Only OpenAI upstream keys, or compatible upstreams whose `config.provider_type` is `openai-live`, are used.
 
 ## DeepSeek text-to-speech WebSocket
