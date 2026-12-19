@@ -60,15 +60,12 @@ func (openAIRealtimeWSAdapter) WSProviderProfiles() []wsProviderProfile {
 }
 
 type openAIRealtimeRuntime struct {
-	session *wsSession
+	session   *wsSession
+	baseUsage Usage
+	usageSent bool // Set by the upstream reader, checked after the relay stops.
 
 	mu                 sync.Mutex
-	baseUsage          Usage
 	transcriptionModel string
-	inputTokens        float64
-	outputTokens       float64
-	lastBillingTime    time.Time
-	finalUsageSent     bool
 }
 
 func (a openAIRealtimeWSAdapter) Handle(ctx context.Context, session *wsSession) error {
@@ -187,17 +184,11 @@ func (a openAIRealtimeWSAdapter) Handle(ctx context.Context, session *wsSession)
 			TrackBusinessQuota: quota.shouldTrackBusinessUsage(),
 			User:               session.user,
 			RequestN:           session.requestN,
-			ProxyTime:          0,
-			ResponseTime:       0,
 			Level:              key.Level,
 			KeyID:              key.ID,
 			StatusCode:         http.StatusOK,
 			Stream:             true,
-			PromptDetails:      map[string]float64{},
-			CompletionDetails:  map[string]float64{},
-			CachedDetails:      map[string]float64{},
 		},
-		lastBillingTime: time.Now(),
 	}
 
 	return session.runRelay(ctx, wsRelayHooks{
@@ -211,47 +202,32 @@ func (rt *openAIRealtimeRuntime) onClientMessage(messageType int, payload []byte
 	if messageType == websocket.TextMessage {
 		rt.updateTranscriptionModelFromPayload(payload)
 	}
-	rt.mu.Lock()
-	rt.inputTokens += float64(len(payload))
-	rt.mu.Unlock()
 	return wsRelayOutcome{Forward: &wsFrame{MessageType: messageType, Payload: payload}}, nil
 }
 
 func (rt *openAIRealtimeRuntime) onServerMessage(messageType int, payload []byte) (wsRelayOutcome, error) {
-	var (
-		emittedUsage *Usage
-	)
-
 	if messageType == websocket.TextMessage {
 		rt.updateTranscriptionModelFromPayload(payload)
-
+		var usage Usage
+		var ok bool
 		switch gjson.GetBytes(payload, "type").String() {
 		case "response.done":
-			if usage, ok := rt.extractRealtimeFinalUsage(payload); ok {
-				emittedUsage = &usage
-			}
+			usage, ok = rt.extractRealtimeFinalUsage(payload)
 		case "conversation.item.input_audio_transcription.completed":
-			if usage, ok := rt.extractRealtimeTranscriptionUsage(payload); ok {
-				emittedUsage = &usage
-			}
+			usage, ok = rt.extractRealtimeTranscriptionUsage(payload)
+		}
+		if ok {
+			rt.emit(usage)
 		}
 	}
-
-	rt.mu.Lock()
-	rt.outputTokens += float64(len(payload))
-
-	if emittedUsage != nil {
-		emittedUsage.ProxyTime = time.Since(rt.session.proxyStartTime)
-		emittedUsage.ResponseTime = time.Since(rt.session.proxyStartTime)
-		rt.finalUsageSent = true
-	}
-	rt.mu.Unlock()
-
-	if emittedUsage != nil {
-		rt.session.emitUsage(*emittedUsage)
-	}
-
 	return wsRelayOutcome{Forward: &wsFrame{MessageType: messageType, Payload: payload}}, nil
+}
+
+func (rt *openAIRealtimeRuntime) emit(usage Usage) {
+	usage.ProxyTime = time.Since(rt.session.proxyStartTime)
+	usage.ResponseTime = usage.ProxyTime
+	rt.usageSent = true
+	rt.session.emitUsage(usage)
 }
 
 func (rt *openAIRealtimeRuntime) extractRealtimeFinalUsage(payload []byte) (Usage, bool) {
@@ -274,47 +250,12 @@ func (rt *openAIRealtimeRuntime) extractRealtimeFinalUsage(payload []byte) (Usag
 		return Usage{}, false
 	}
 
-	rt.mu.Lock()
-	usage := Usage{
-		SecretKey:          rt.baseUsage.SecretKey,
-		XModel:             rt.baseUsage.XModel,
-		YModel:             rt.baseUsage.YModel,
-		LimitModel:         rt.baseUsage.LimitModel,
-		FundingSource:      rt.baseUsage.FundingSource,
-		TrackBusinessQuota: rt.baseUsage.TrackBusinessQuota,
-		User:               rt.baseUsage.User,
-		RequestN:           rt.baseUsage.RequestN,
-		Level:              rt.baseUsage.Level,
-		KeyID:              rt.baseUsage.KeyID,
-		StatusCode:         http.StatusOK,
-		Stream:             true,
-		PromptDetails:      map[string]float64{},
-		CompletionDetails:  map[string]float64{},
-		CachedDetails:      map[string]float64{},
-	}
-	inputFallback := rt.inputTokens
-	outputFallback := rt.outputTokens
-	rt.mu.Unlock()
-
+	// Audio payload sizes and control frames are unrelated to token counts.
+	// Keep an explicit zero and leave an unreported side at zero as well.
+	usage := rt.baseUsage
 	applyUsagePayload(&usage, usageMap)
 	updateUsageResponseModelFromResponse(body, &usage)
-	if usage.Prompt <= 0 {
-		usage.Prompt = inputFallback
-	}
-	if usage.Completion <= 0 {
-		usage.Completion = outputFallback
-	}
-
-	rt.mu.Lock()
-	rt.baseUsage.PromptDetails = cloneUsageFloatMap(usage.PromptDetails)
-	rt.baseUsage.CompletionDetails = cloneUsageFloatMap(usage.CompletionDetails)
-	rt.baseUsage.CachedDetails = cloneUsageFloatMap(usage.CachedDetails)
-	rt.inputTokens = 0
-	rt.outputTokens = 0
-	rt.lastBillingTime = time.Now()
-	rt.mu.Unlock()
-
-	return usage, true
+	return usage, usage.inputUsageKnown || usage.outputUsageKnown
 }
 
 func (rt *openAIRealtimeRuntime) extractRealtimeTranscriptionUsage(payload []byte) (Usage, bool) {
@@ -338,37 +279,19 @@ func (rt *openAIRealtimeRuntime) extractRealtimeTranscriptionUsage(payload []byt
 		return Usage{}, false
 	}
 
-	rt.mu.Lock()
-	usage := Usage{
-		SecretKey:          rt.baseUsage.SecretKey,
-		XModel:             rt.baseUsage.XModel,
-		YModel:             transcriptionModel,
-		ResponseModel:      transcriptionModel,
-		LimitModel:         rt.baseUsage.LimitModel,
-		FundingSource:      rt.baseUsage.FundingSource,
-		TrackBusinessQuota: rt.baseUsage.TrackBusinessQuota,
-		User:               rt.baseUsage.User,
-		RequestN:           rt.baseUsage.RequestN,
-		Level:              rt.baseUsage.Level,
-		KeyID:              rt.baseUsage.KeyID,
-		StatusCode:         http.StatusOK,
-		Stream:             true,
-		PromptDetails:      map[string]float64{},
-		CompletionDetails:  map[string]float64{},
-		CachedDetails:      map[string]float64{},
-	}
-	rt.mu.Unlock()
-
-	if usageType, _ := usageMap["type"].(string); usageType == "duration" {
-		if seconds := getValue(usageMap, "seconds", 0.0); seconds > 0 {
-			usage.PromptDetails["duration_seconds"] = seconds
-			return usage, true
+	usage := rt.baseUsage
+	usage.YModel, usage.ResponseModel = transcriptionModel, transcriptionModel
+	if usageMap["type"] == "duration" {
+		seconds, ok := usageMap["seconds"].(float64)
+		if !ok || seconds <= 0 {
+			return Usage{}, false
 		}
-		return Usage{}, false
+		usage.PromptDetails = map[string]float64{"duration_seconds": seconds}
+		usage.UsageSource = usageSourceUpstream
+		return usage, true
 	}
-
 	applyUsagePayload(&usage, usageMap)
-	return usage, usage.Prompt > 0 || usage.Completion > 0
+	return usage, usage.inputUsageKnown || usage.outputUsageKnown
 }
 
 func (rt *openAIRealtimeRuntime) updateTranscriptionModelFromPayload(payload []byte) {
@@ -398,38 +321,12 @@ func extractRealtimeTranscriptionModel(payload []byte) string {
 }
 
 func (rt *openAIRealtimeRuntime) onSessionClose() {
-	if rt == nil || rt.session == nil {
+	if rt == nil || rt.session == nil || rt.usageSent {
 		return
 	}
-	rt.mu.Lock()
-	if rt.finalUsageSent {
-		rt.mu.Unlock()
-		return
-	}
-
-	usage := Usage{
-		SecretKey:          rt.baseUsage.SecretKey,
-		XModel:             rt.baseUsage.XModel,
-		YModel:             rt.baseUsage.YModel,
-		LimitModel:         rt.baseUsage.LimitModel,
-		FundingSource:      rt.baseUsage.FundingSource,
-		TrackBusinessQuota: rt.baseUsage.TrackBusinessQuota,
-		User:               rt.baseUsage.User,
-		RequestN:           rt.baseUsage.RequestN,
-		ProxyTime:          time.Since(rt.session.proxyStartTime),
-		ResponseTime:       time.Since(rt.session.proxyStartTime),
-		Level:              rt.baseUsage.Level,
-		KeyID:              rt.baseUsage.KeyID,
-		StatusCode:         http.StatusOK,
-		Stream:             true,
-		Prompt:             rt.inputTokens,
-		Completion:         rt.outputTokens,
-		PromptDetails:      cloneUsageFloatMap(rt.baseUsage.PromptDetails),
-		CompletionDetails:  cloneUsageFloatMap(rt.baseUsage.CompletionDetails),
-		CachedDetails:      cloneUsageFloatMap(rt.baseUsage.CachedDetails),
-	}
-	rt.finalUsageSent = true
-	rt.mu.Unlock()
-
-	rt.session.emitUsage(usage)
+	// Record the request for diagnostics without billing a call or token fee.
+	usage := rt.baseUsage
+	usage.UsageSource = usageSourceUnavailable
+	usage.FallbackReason = "missing_usage"
+	rt.emit(usage)
 }

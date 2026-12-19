@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"xsi/models"
+
+	"github.com/gorilla/websocket"
 )
 
 func TestOpenAIRealtimeWSTargetURLUsesDashScopeRealtimePath(t *testing.T) {
@@ -109,12 +111,9 @@ func TestNormalizeRealtimeIngressPath(t *testing.T) {
 func TestOpenAIRealtimeRuntimeExtractsAliyunFinalUsage(t *testing.T) {
 	rt := &openAIRealtimeRuntime{
 		baseUsage: Usage{
-			SecretKey:         "secret",
-			XModel:            "qwen3.5-omni-plus-realtime",
-			YModel:            "qwen3.5-omni-plus-realtime",
-			PromptDetails:     map[string]float64{},
-			CompletionDetails: map[string]float64{},
-			CachedDetails:     map[string]float64{},
+			SecretKey: "secret",
+			XModel:    "qwen3.5-omni-plus-realtime",
+			YModel:    "qwen3.5-omni-plus-realtime",
 		},
 	}
 
@@ -182,12 +181,9 @@ func TestExtractRealtimeTranscriptionModelSkipsUnrelatedPayload(t *testing.T) {
 func TestOpenAIRealtimeRuntimeExtractsTokenBasedTranscriptionUsage(t *testing.T) {
 	rt := &openAIRealtimeRuntime{
 		baseUsage: Usage{
-			SecretKey:         "secret",
-			XModel:            "gpt-realtime-mini",
-			YModel:            "gpt-realtime-mini",
-			PromptDetails:     map[string]float64{},
-			CompletionDetails: map[string]float64{},
-			CachedDetails:     map[string]float64{},
+			SecretKey: "secret",
+			XModel:    "gpt-realtime-mini",
+			YModel:    "gpt-realtime-mini",
 		},
 		transcriptionModel: "gpt-4o-transcribe",
 	}
@@ -228,12 +224,9 @@ func TestOpenAIRealtimeRuntimeExtractsTokenBasedTranscriptionUsage(t *testing.T)
 func TestOpenAIRealtimeRuntimeExtractsDurationBasedTranscriptionUsage(t *testing.T) {
 	rt := &openAIRealtimeRuntime{
 		baseUsage: Usage{
-			SecretKey:         "secret",
-			XModel:            "gpt-realtime-mini",
-			YModel:            "gpt-realtime-mini",
-			PromptDetails:     map[string]float64{},
-			CompletionDetails: map[string]float64{},
-			CachedDetails:     map[string]float64{},
+			SecretKey: "secret",
+			XModel:    "gpt-realtime-mini",
+			YModel:    "gpt-realtime-mini",
 		},
 		transcriptionModel: "whisper-1",
 	}
@@ -276,33 +269,64 @@ func TestOpenAIRealtimeWSAdapterUsesDashScopeDurationOverride(t *testing.T) {
 	}
 }
 
-func TestOpenAIRealtimeSessionCloseStillEmitsUsage(t *testing.T) {
-	usageChan := make(chan Usage, 1)
-	proxy := &ProxyHandler{usageChan: usageChan}
-	session := &wsSession{
-		proxy: proxy,
-		user:  &models.User{ID: 42, OID: 42, Rates: 1, Factor: 1},
+func TestRealtimeUsageNeverCountsWireBytes(t *testing.T) {
+	for _, tc := range []struct {
+		name, counts  string
+		input, output float64
+		unavailable   bool
+	}{
+		{"interrupted", "", 0, 0, true},
+		{"empty", "{}", 0, 0, true},
+		{"malformed", `{"input_tokens":-1,"output_tokens":"unknown"}`, 0, 0, true},
+		{"explicit zero", `{"input_tokens":0,"output_tokens":0}`, 0, 0, false},
+		{"input only", `{"input_tokens":12}`, 12, 0, false},
+		{"zero input", `{"input_tokens":0,"output_tokens":7}`, 0, 7, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ch := make(chan Usage, 3)
+			rt := &openAIRealtimeRuntime{
+				session:   &wsSession{proxy: &ProxyHandler{usageChan: ch}, proxyStartTime: time.Now()},
+				baseUsage: Usage{User: &models.User{ID: 42, OID: 42, Rates: 1, Factor: 1}, XModel: "alias", YModel: "gpt-realtime", RequestN: 42, StatusCode: 200, Stream: true},
+			}
+			rt.onClientMessage(websocket.TextMessage, []byte(`{"type": "session.close"}`))
+			rt.onServerMessage(websocket.BinaryMessage, make([]byte, 1032492))
+			rt.onServerMessage(websocket.TextMessage, []byte(`{"type":"response.output_audio.delta","delta":"AAAA"}`))
+			if tc.counts != "" {
+				rt.onServerMessage(websocket.TextMessage, []byte(`{"type":"response.done","response":{"usage":`+tc.counts+`}}`))
+			}
+			rt.onSessionClose()
+			rt.onSessionClose()
+			if len(ch) != 1 {
+				t.Fatalf("got %d usage records", len(ch))
+			}
+			u := <-ch
+			if u.RequestN != 42 || u.YModel != "gpt-realtime" || u.Prompt != tc.input || u.Completion != tc.output || (u.UsageSource == usageSourceUnavailable) != tc.unavailable {
+				t.Fatalf("incorrect usage: input=%v output=%v source=%q", u.Prompt, u.Completion, u.UsageSource)
+			}
+			if tc.unavailable {
+				if cost, _, _ := calculateUsageCharge(&u, u.YModel, &EffectivePricing{ChatPricing: map[string]ChatModel{u.YModel: {Call: 1}}}); cost != 0 {
+					t.Fatalf("billed missing usage: %v", cost)
+				}
+			}
+		})
 	}
-	runtime := &openAIRealtimeRuntime{
-		session: session,
-		baseUsage: Usage{
-			SecretKey:         "secret",
-			XModel:            "gpt-realtime",
-			YModel:            "gpt-realtime",
-			PromptDetails:     map[string]float64{},
-			CompletionDetails: map[string]float64{},
-			CachedDetails:     map[string]float64{},
-		},
-		inputTokens:  123,
-		outputTokens: 45,
+}
+
+func TestRealtimeUsageIsolatedAcrossTurns(t *testing.T) {
+	ch := make(chan Usage, 4)
+	rt := &openAIRealtimeRuntime{session: &wsSession{proxy: &ProxyHandler{usageChan: ch}, proxyStartTime: time.Now()}}
+	for _, event := range []string{
+		`{"type":"response.done","response":{"usage":{"input_tokens":7,"output_tokens":3,"input_tokens_details":{"audio_tokens":6}}}}`,
+		`{"type":"response.done","response":{"usage":{"input_tokens":2,"output_tokens":0}}}`,
+	} {
+		rt.onServerMessage(websocket.TextMessage, []byte(event))
 	}
-	runtime.onSessionClose()
-	select {
-	case usage := <-usageChan:
-		if usage.Prompt != 123 || usage.Completion != 45 {
-			t.Fatalf("unexpected realtime usage: %+v", usage)
-		}
-	default:
-		t.Fatal("realtime session close did not emit usage")
+	rt.onSessionClose()
+	if len(ch) != 2 {
+		t.Fatalf("got %d usages", len(ch))
+	}
+	a, b := <-ch, <-ch
+	if a.PromptDetails["audio_tokens"] != 6 || b.PromptDetails["audio_tokens"] != 0 || b.Prompt != 2 || b.Completion != 0 {
+		t.Fatal("usage leaked between turns")
 	}
 }

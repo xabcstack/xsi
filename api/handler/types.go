@@ -82,9 +82,11 @@ type VideoModel struct {
 }
 
 type AudioModel struct {
-	// Unit describes Input: per_minute prices consume authoritative duration_seconds.
+	// For per_minute pricing, Input covers active time. If Standby is
+	// omitted the same rate applies to the entire duration.
 	Unit        string  `json:"Unit,omitempty"`
 	Input       float64 `json:"Input,omitempty"`
+	Standby     float64 `json:"Standby,omitempty"`
 	InputAudio  float64 `json:"InputAudio,omitempty"`
 	Output      float64 `json:"Output,omitempty"`
 	OutputAudio float64 `json:"OutputAudio,omitempty"`

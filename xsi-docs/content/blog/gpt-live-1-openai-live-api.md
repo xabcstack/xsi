@@ -254,8 +254,7 @@ WebRTC 下**不要**在数据通道上发送 `session.start` 或 `session.input_
 
 ## 四、计费
 
-- 按会话时长计费：WebRTC 会话在建会成功后起计 15 秒，之后按累计时长抵扣；WebSocket 按上游上报的秒数计费。
-- 委派给后端模型的 Token 和工具费用另计。
+- WebRTC 建会成功后最低计费 15 秒，通话 20 秒就按 20 秒计费。主 WebSocket 按上游上报的累计秒数计费。上游返回的 `paused_seconds` 已包含在总时长内，这部分按 `/x-pricing` 中的 `Standby` 单价结算。套餐未单独配置待机单价时，全程使用 `Input` 单价。委派给其他模型的 Token 与工具费用另计。
 - 单价见[模型页](/models/)。
 
 ## 五、开始使用

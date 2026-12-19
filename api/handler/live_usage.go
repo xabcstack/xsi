@@ -4,22 +4,23 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"math"
 	"net/http"
 	"time"
 
 	"xsi/pkg/gjson"
 )
 
-// A session has exactly one meter: its primary WS relay or YAI's WebRTC
+// A session has exactly one meter: its primary WS relay or the gateway's WebRTC
 // observer. User sidebands never meter copies of the same upstream events.
 type liveUsageMeter struct {
-	session   *wsSession
-	base      Usage
-	seconds   float64
-	date      string
-	closed    bool
-	responses map[string]struct{}
+	session      *wsSession
+	base         Usage
+	seconds      float64
+	paused       float64
+	standbyStart bool
+	date         string
+	closed       bool
+	responses    map[string]struct{}
 }
 
 func newLiveUsageMeter(s *wsSession, binding realtimeCallBinding, keyID uint) *liveUsageMeter {
@@ -35,24 +36,80 @@ func newLiveUsageMeter(s *wsSession, binding realtimeCallBinding, keyID uint) *l
 	}
 }
 
+const liveWebRTCMinimum = 15
+
+func (m *liveUsageMeter) startWebRTC(config map[string]interface{}) error {
+	wake, _ := config["wake_policy"].(map[string]interface{})
+	if wake["type"] == "speech" || config["idle_timeout_s"] != nil {
+		// The prepaid portion can still change from active to paused. Wait
+		// for its final split before charging the active part.
+		m.standbyStart = true
+		return nil
+	}
+	return m.recordSeconds(liveWebRTCMinimum)
+}
+
 func (m *liveUsageMeter) recordSeconds(seconds float64) error {
-	if math.IsNaN(seconds) || math.IsInf(seconds, 0) || seconds < 0 {
+	return m.recordDuration(seconds, m.paused)
+}
+
+func (m *liveUsageMeter) recordDuration(seconds, paused float64) error {
+	if !validUsageNumber(seconds) || !validUsageNumber(paused) {
 		return fmt.Errorf("invalid Live duration usage")
 	}
 	if seconds <= m.seconds || m.closed {
 		return nil
 	}
+	delta, pausedDelta := seconds-m.seconds, paused-m.paused
+	if pausedDelta < 0 || pausedDelta > delta {
+		return fmt.Errorf("inconsistent Live usage breakdown")
+	}
 	usage := m.base
 	stampUsagePeriod(&usage, time.Now())
 	usage.Continuation = m.seconds > 0
 	usage.continuationDate = m.date
-	usage.PromptDetails = map[string]float64{"duration_seconds": seconds - m.seconds}
-	if err := m.emit(usage); err != nil {
-		return err
+	usage.PromptDetails = map[string]float64{"duration_seconds": delta}
+	if pausedDelta > 0 {
+		usage.PromptDetails["paused_seconds"] = pausedDelta
 	}
-	m.seconds = seconds
-	m.date = usage.Date
-	return nil
+	err := m.emit(usage)
+	// Queue saturation settles directly before returning an error. Advance
+	// the snapshot in either case so teardown cannot charge it again.
+	m.seconds, m.paused, m.date = seconds, paused, usage.Date
+	return err
+}
+
+func (m *liveUsageMeter) observeDuration(usage map[string]interface{}, final bool) error {
+	seconds, ok := usage["seconds"].(float64)
+	if !ok || !validUsageNumber(seconds) {
+		return fmt.Errorf("invalid Live usage.seconds")
+	}
+	paused := m.paused
+	if raw, present := usage["paused_seconds"]; present {
+		paused, ok = raw.(float64)
+		if !ok || !validUsageNumber(paused) || paused > seconds {
+			return fmt.Errorf("invalid Live usage.paused_seconds")
+		}
+	}
+	if raw, present := usage["active_seconds"]; present {
+		active, ok := raw.(float64)
+		if !ok || !validUsageNumber(active) || active > seconds {
+			return fmt.Errorf("invalid Live usage.active_seconds")
+		}
+		if _, hasPaused := usage["paused_seconds"]; hasPaused && active+paused != seconds {
+			return fmt.Errorf("inconsistent Live duration total")
+		}
+		paused = seconds - active
+	}
+	if m.standbyStart {
+		if final {
+			seconds = max(seconds, liveWebRTCMinimum)
+		} else if seconds <= liveWebRTCMinimum {
+			// Only the paused part is settled until the minimum is used.
+			seconds = paused
+		}
+	}
+	return m.recordDuration(seconds, paused)
 }
 
 func (m *liveUsageMeter) observe(kind string, payload []byte) error {
@@ -74,11 +131,7 @@ func (m *liveUsageMeter) observe(kind string, payload []byte) error {
 	switch kind {
 	case "session.usage.updated", "session.closed":
 		usage, _ := event["usage"].(map[string]interface{})
-		seconds, ok := usage["seconds"].(float64)
-		if !ok {
-			return fmt.Errorf("Live duration event is missing usage.seconds")
-		}
-		if err := m.recordSeconds(seconds); err != nil {
+		if err := m.observeDuration(usage, kind == "session.closed"); err != nil {
 			return err
 		}
 		m.closed = kind == "session.closed"
@@ -143,6 +196,9 @@ func (m *liveUsageMeter) emit(usage Usage) error {
 
 func (m *liveUsageMeter) finish() {
 	if !m.closed {
+		if m.standbyStart && m.seconds < liveWebRTCMinimum {
+			_ = m.recordSeconds(liveWebRTCMinimum)
+		}
 		log.Printf("Live session disconnected before final usage; retained %.3f seconds for user %d", m.seconds, m.base.User.ID)
 	}
 }

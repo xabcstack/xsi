@@ -92,10 +92,14 @@ func (p *ProxyHandler) handleLiveSession(w http.ResponseWriter, r *http.Request,
 		http.Error(w, "Server is shutting down", 503)
 		return
 	}
+	rt := &openAILiveRuntime{session: s, key: key, binding: binding, attached: true, meter: newLiveUsageMeter(s, binding, key.ID)}
 	started := false
 	upstreamID := ""
 	defer func() {
 		if !started {
+			if rt.meter.standbyStart {
+				rt.meter.finish()
+			}
 			s.closeConnections()
 			if upstreamID != "" {
 				p.hangupLiveSession(s, key, upstreamID)
@@ -103,7 +107,6 @@ func (p *ProxyHandler) handleLiveSession(w http.ResponseWriter, r *http.Request,
 			p.unregisterWSSession(s)
 		}
 	}()
-	rt := &openAILiveRuntime{session: s, key: key, binding: binding, attached: true, meter: newLiveUsageMeter(s, binding, key.ID)}
 	proxy := p.proxyPool.NewProxy(func(resp *http.Response) error {
 		if resp.StatusCode < 200 || resp.StatusCode >= 300 {
 			return nil
@@ -120,9 +123,7 @@ func (p *ProxyHandler) handleLiveSession(w http.ResponseWriter, r *http.Request,
 		if !validRealtimeCallID(id) || gjson.GetBytes(response, "transport.type").String() != "webrtc" || gjson.GetBytes(response, "transport.sdp").String() == "" {
 			return fmt.Errorf("Live response requires session.id and transport.sdp")
 		}
-		// This is a minimum, credited against the cumulative running duration.
-		// Do not add another 15 seconds at session.closed.
-		if err := rt.meter.recordSeconds(15); err != nil {
+		if err := rt.meter.startWebRTC(config); err != nil {
 			return err
 		}
 		rt.binding, err = s.bindLiveSession(binding, id, key)

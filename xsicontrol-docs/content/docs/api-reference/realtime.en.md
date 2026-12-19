@@ -58,6 +58,8 @@ For a Codex WebSocket configuration example, see [Codex CLI / App](/en/docs/tool
 
 ## Realtime
 
+The Router uses the token counts and transcription durations reported by the provider. If a WebSocket closes without any usable usage report, the request is recorded at zero cost.
+
 ### WebSocket
 
 ```text
@@ -90,7 +92,7 @@ Passed through to the upstream. The model name used for routing, permissions and
 
 ## Live sessions
 
-Live is the realtime session API for `gpt-live-1.2`, billed by duration. A WebRTC session is charged 15 seconds once the upstream session is created successfully, and that amount is then offset against the accumulated duration; the main WebSocket is billed by the seconds reported upstream; tokens and tool fees for work delegated to other models are billed separately.
+`gpt-live-1.2` supports full-duplex voice sessions. WebRTC sessions have a 15-second minimum. A 20-second call is billed for 20 seconds. The primary WebSocket uses the cumulative seconds reported by the provider. If the provider reports `paused_seconds`, those seconds are included in the total and use the `Standby` rate from `/x-pricing`. Plans without a separate standby rate use `Input` for the full duration. Delegated model and tool usage is billed separately.
 
 **WebRTC (HTTP)**
 

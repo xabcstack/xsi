@@ -62,9 +62,9 @@ func TestLiveDurationAcrossMidnightRetainsUsageWithoutSecondCallFee(t *testing.T
 }
 
 func TestLivePricingCatalogPreservesDurationUnitAndMultipliers(t *testing.T) {
-	model := AudioModel{Unit: "per_minute", Input: 0.05, Rates: 2}
+	model := AudioModel{Unit: "per_minute", Input: 0.05, Standby: 0.02, Rates: 2}
 	records := appendAudioPricingRecords(nil, nil, map[string]AudioModel{"voice": model}, 3, 4, 12)
-	if len(records) != 1 || records[0].Unit != "per_minute" || math.Abs(records[0].Final["Input"].(float64)-1.2) > 1e-9 {
+	if len(records) != 1 || records[0].Unit != "per_minute" || math.Abs(records[0].Final["Input"].(float64)-1.2) > 1e-9 || records[0].Final["Standby"] != 0.48 {
 		t.Fatalf("duration catalog: %+v", records)
 	}
 }
@@ -198,7 +198,83 @@ func TestLiveModelIsPricedPerMinute(t *testing.T) {
 	if audio, ok := pricing.AudioPricing[liveModel]; !ok || audio.Unit != "per_minute" {
 		t.Fatalf("pricing.json AudioPricing has no per_minute entry for %s; rename liveModel and its AudioPricing entry together", liveModel)
 	}
+	if pricing.AudioPricing[liveModel].Standby != 0.02 {
+		t.Fatalf("unexpected standby rate for %s", liveModel)
+	}
 	if _, ok := pricing.ChatPricing[liveModel]; ok {
 		t.Fatalf("pricing.json lists %s in ChatPricing; Live voice is billed from AudioPricing only", liveModel)
+	}
+}
+
+func TestLiveStandbyDurationSettlement(t *testing.T) {
+	for _, tc := range []struct {
+		name                  string
+		total, active, paused float64
+		disconnect            bool
+	}{
+		{"short", 15, 9, 6, false},
+		{"mixed", 90, 60, 30, false},
+		{"all paused", 30, 0, 30, false},
+		{"interrupted", 15, 11, 4, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := &ProxyHandler{usageChan: make(chan Usage, 10)}
+			s := &wsSession{proxy: p, user: &models.User{ID: 1, OID: 1, Rates: 2, Factor: 3}, quota: &requestQuotaState{}, proxyStartTime: time.Now()}
+			meter := newLiveUsageMeter(s, realtimeCallBinding{XModel: liveModel, YModel: liveModel}, 1)
+			if err := meter.startWebRTC(map[string]any{"wake_policy": map[string]any{"type": "speech"}}); err != nil {
+				t.Fatal(err)
+			}
+			for _, snap := range []string{
+				`{"usage":{"seconds":15,"active_seconds":15,"paused_seconds":0}}`,
+				`{"usage":{"seconds":15,"active_seconds":11,"paused_seconds":4}}`,
+				`{"usage":{"seconds":15,"active_seconds":11,"paused_seconds":4}}`,
+			} {
+				if err := meter.observe("session.usage.updated", []byte(snap)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if !tc.disconnect {
+				final := fmt.Sprintf(`{"usage":{"seconds":%g,"active_seconds":%g,"paused_seconds":%g}}`, tc.total, tc.active, tc.paused)
+				for range 2 {
+					if err := meter.observe("session.closed", []byte(final)); err != nil {
+						t.Fatal(err)
+					}
+				}
+			}
+			meter.finish()
+			model := AudioModel{Unit: "per_minute", Input: .05, Standby: .02, Rates: 2, Call: .01}
+			var stats repo.UserStats
+			for len(p.usageChan) > 0 {
+				u := <-p.usageChan
+				charge := calculateAudioCreditUsed(&u, model)
+				repo.ApplyUsageUpdate(&stats, buildRequestUsageUpdate(&u, liveModel, charge))
+			}
+			want := ((tc.active*.05+tc.paused*.02)/60 + .01) * 2 * 2 * 3
+			if stats.Requests != 1 || stats.PromptDetails["duration_seconds"] != tc.total || stats.PromptDetails["paused_seconds"] != tc.paused || math.Abs(stats.CreditUsed-want) > 1e-9 {
+				t.Fatalf("requests=%d time=%v cost=%g want=%g", stats.Requests, stats.PromptDetails, stats.CreditUsed, want)
+			}
+		})
+	}
+}
+
+func TestLiveMinutePricingRequiresDuration(t *testing.T) {
+	model := AudioModel{Unit: "per_minute", Input: .05, Rates: 1}
+	usage := &Usage{Prompt: 1032492, User: &models.User{Rates: 1, Factor: 1}}
+	if got := calculateAudioCreditUsed(usage, model); got != 0 {
+		t.Fatalf("unexpected byte charge %v", got)
+	}
+	usage.PromptDetails = map[string]float64{"duration_seconds": 60, "paused_seconds": 30}
+	if got := calculateAudioCreditUsed(usage, model); got != .05 {
+		t.Fatalf("legacy override changed: %g", got)
+	}
+	m := newLiveUsageMeter(&wsSession{user: usage.User, quota: &requestQuotaState{}}, realtimeCallBinding{}, 1)
+	for _, snap := range []string{
+		`{"usage":{"seconds":15,"paused_seconds":16}}`,
+		`{"usage":{"seconds":6,"active_seconds":4,"paused_seconds":1}}`,
+		`{"usage":{"seconds":5,"paused_seconds":"oops"}}`,
+	} {
+		if err := m.observe("session.closed", []byte(snap)); err == nil || m.closed {
+			t.Fatalf("invalid breakdown accepted: %s", snap)
+		}
 	}
 }

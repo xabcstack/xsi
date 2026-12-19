@@ -254,8 +254,7 @@ See [Errors](/en/docs/api-reference/errors/) for more status codes and [WebSocke
 
 ## 4. Billing
 
-- Billed by session duration: a WebRTC session counts 15 seconds from successful creation and is then deducted by accumulated duration; WebSocket is billed by the seconds the upstream reports.
-- Tokens and tool fees of delegated backend models are billed separately.
+- WebRTC sessions have a 15-second minimum. A 20-second call is billed for 20 seconds. The primary WebSocket uses the cumulative seconds reported by the provider. If the provider reports `paused_seconds`, those seconds are included in the total and use the `Standby` rate from `/x-pricing`. Plans without a separate standby rate use `Input` for the full duration. Delegated model and tool usage is billed separately.
 - See the [models page](/en/models/) for the price.
 
 ## 5. Get started

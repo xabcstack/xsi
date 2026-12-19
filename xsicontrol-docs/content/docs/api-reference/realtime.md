@@ -58,6 +58,8 @@ Codex 的 WebSocket 配置示例见《[Codex CLI / App](/docs/tools/codex/)》�
 
 ## Realtime
 
+Router 按上游报告的 Token 数和转写时长结算。若 WebSocket 关闭时整场会话都没有有效用量，系统只记一次请求，费用为零。
+
 ### WebSocket
 
 ```text
@@ -90,7 +92,7 @@ POST /v1/realtime/client_secrets
 
 ## Live 会话
 
-Live 是面向 `gpt-live-1.2` 的实时会话接口，按时长计费。WebRTC 会话在上游建会成功后起计 15 秒，之后按累计时长抵扣；主 WebSocket 按上游上报的秒数计费；委托给其他模型的 Token 与工具费用另计。
+`gpt-live-1.2` 支持全双工语音会话。WebRTC 建会成功后最低计费 15 秒，通话 20 秒就按 20 秒计费。主 WebSocket 按上游上报的累计秒数计费。上游返回的 `paused_seconds` 已包含在总时长内，这部分按 `/x-pricing` 中的 `Standby` 单价结算。套餐未单独配置待机单价时，全程使用 `Input` 单价。委派给其他模型的 Token 与工具费用另计。
 
 **WebRTC（HTTP）**
 

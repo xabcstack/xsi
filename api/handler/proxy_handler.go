@@ -4767,7 +4767,16 @@ func calculateAudioCreditUsed(usage *Usage, m AudioModel) float64 {
 		if usage.Continuation {
 			m.Call = 0
 		}
-		return (((durationSeconds / 60) * m.Input) + m.Call) * m.Rates * usage.User.Rates * usage.User.Factor
+		// Paused seconds are included in the reported duration.
+		paused := 0.0
+		if m.Standby > 0 {
+			paused = min(durationSeconds, max(0, usage.PromptDetails["paused_seconds"]))
+		}
+		minutesCost := ((durationSeconds-paused)*m.Input + paused*m.Standby) / 60
+		return (minutesCost + m.Call) * m.Rates * usage.User.Rates * usage.User.Factor
+	}
+	if m.Unit == "per_minute" {
+		return 0 // A minute rate has no token equivalent.
 	}
 
 	return (usage.Prompt*m.Input*m.Rates/1000000 + m.Call) * usage.User.Rates * usage.User.Factor

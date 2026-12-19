@@ -366,6 +366,7 @@
 		"gpt-live-1.2": {
 			"Unit": "per_minute",
 			"Input": 0.05,
+			"Standby": 0.02,
 			"Rates": 7
 		},
 		"deepseek-tts": {
