@@ -444,10 +444,22 @@ jobs:
         done
         for ref in "docker.io/proxyxai/xsi@$API_DIGEST" "docker.io/proxyxai/xsi-pages@$PAGES_DIGEST"; do
           cosign sign --yes "$ref"
-          cosign verify \
+          # The registry may take a few seconds to list a new signature.
+          # Cosign returns 10 for a missing signature. Fail other errors immediately.
+          retries=0
+          until cosign verify \
             --certificate-oidc-issuer=https://token.actions.githubusercontent.com \
             --certificate-identity=https://github.com/xabcstack/xsi/.github/workflows/build.yml@refs/heads/main \
-            "$ref" >/dev/null
+            "$ref" >/dev/null; do
+            result=$?
+            if (( result != 10 || retries >= 5 )); then
+              exit "$result"
+            fi
+            delay=$((2 << retries))
+            echo "Waiting ${delay}s for the signature on $ref"
+            sleep "$delay"
+            retries=$((retries + 1))
+          done
         done
         {
           echo '## Verified image digests'
