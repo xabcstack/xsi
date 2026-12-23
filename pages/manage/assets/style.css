@@ -288,6 +288,23 @@ body {
   flex-shrink: 0;
 }
 
+.navbar-logout {
+  display: inline-flex;
+  flex: none;
+  padding: 9px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--gray-600);
+  cursor: pointer;
+}
+
+.navbar-logout:hover,
+.navbar-logout:focus-visible {
+  background: var(--gray-100);
+  color: var(--gray-900);
+}
+
 .navbar-users-icon {
   display: none;
   width: 1.75rem;
@@ -2653,10 +2670,6 @@ button:disabled {
     font-size: 0.75rem;
   }
 
-  .btn-outline-danger .w-4 {
-    display: none;
-  }
-
   .main-container {
     padding: 1.5rem 1rem;
   }
@@ -3071,7 +3084,7 @@ button:disabled {
   }
 
   /* 小屏导航栏：完整显示品牌名，其余元素收紧。
-     品牌名本身就是语言切换链接，所以不再重复显示切换按钮；退出按钮只留图标 */
+     品牌名本身就是语言切换链接，所以不再重复显示切换按钮 */
   .navbar-brand img,
   .language-switch-link--nav {
     display: none;
@@ -3093,18 +3106,6 @@ button:disabled {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  #logoutButton {
-    padding: 0.5rem;
-    font-size: 0;
-  }
-
-  #logoutButton svg {
-    display: block;
-    width: 1.125rem;
-    height: 1.125rem;
-    margin: 0;
   }
 
   #updateTab .content-card {

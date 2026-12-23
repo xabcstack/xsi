@@ -11,7 +11,7 @@
     <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
     <link rel="icon" type="image/png" href="/assets/icon.png" />
     <link rel="stylesheet" href="/assets/tailwind.css?v=45c10873f6" />
-    <link rel="stylesheet" href="/assets/style.css?v=c99f82ed55" />
+    <link rel="stylesheet" href="/assets/style.css?v=d45d7b073d" />
     <link rel="preload" as="script" href="/script.js?v=0ffb17beef" />
     <!-- Loaded on first use by loadLazyScript() in script.js. -->
     <meta data-lazy-script="chart" data-src="/assets/chart.umd.min.js?v=bce1540809" />
@@ -292,21 +292,26 @@
               ></path>
             </svg>
             <div id="userInfo" class="user-info"></div>
-            <button id="logoutButton" class="btn-outline-danger">
+            <button
+              id="logoutButton"
+              type="button"
+              class="navbar-logout"
+              title="退出登录"
+              aria-label="退出登录"
+            >
               <svg
-                class="w-4 h-4 mr-2"
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                viewBox="0 0 24 24"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
               >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-                ></path>
+                <path d="M10 4H4v16h6m-1-8h12m-5-5 5 5-5 5"></path>
               </svg>
-              Exit
             </button>
           </div>
         </div>
