@@ -49,6 +49,12 @@ url = "/supporters/"
 weight = 58
 
 [[extra.menu.main]]
+name = "商店"
+section = "store"
+url = "https://store.xabclabs.com/"
+weight = 59
+
+[[extra.menu.main]]
 name = "关于"
 section = "about"
 url = "/about/"

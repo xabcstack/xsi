@@ -268,9 +268,21 @@ body.dark .fork-me .mode-toggle-btn:focus-visible {
     flex: none;
 }
 
-/* Navbar broadcast (feed from broadcast.xairouter.com) */
+/* Only the announcement may shrink when the desktop navigation is full. */
+@media (min-width: 1200px) {
+    .navbar .navbar-collapse {
+        min-width: 0;
+    }
+
+    .navbar .main-nav,
+    .navbar .fork-me {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+}
+
 .navbar .navbar-broadcast {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
     align-items: center;
     justify-content: center;
