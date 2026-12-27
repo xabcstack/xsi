@@ -352,6 +352,12 @@ body.dark .fork-me .mode-toggle-btn:focus-visible {
 }
 
 /* Only the announcement may shrink when the desktop navigation is full. */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    html:lang(en) .navbar .main-nav .nav-item {
+        margin-left: 0.125rem;
+    }
+}
+
 @media (min-width: 1200px) {
     .navbar .navbar-collapse {
         min-width: 0;

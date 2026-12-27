@@ -54,10 +54,16 @@ url = "https://store.xabclabs.com/"
 weight = 59
 
 [[extra.menu.main]]
+name = "𝑪𝒐𝒎𝒎𝒖𝒏𝒊𝒕𝒚"
+section = "community"
+url = "https://community.xabclabs.com/"
+weight = 60
+
+[[extra.menu.main]]
 name = "𝑨𝒃𝒐𝒖𝒕"
 section = "about"
 url = "/en/about/"
-weight = 60
+weight = 70
 
 [[extra.list]]
 icon = "routing"
