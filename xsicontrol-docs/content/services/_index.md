@@ -41,7 +41,7 @@ links = [{ label = "部署文档", url = "https://xsirouter.com/docs/deployment/
 
 - 已有应用？按 [SDK 集成指南](/docs/getting-started/sdk-integration/) 设置 `base_url` 与 API Key。
 - 使用编程工具？查看 [Codex](https://xairouter.com/codex/)、[Claude](https://xairouter.com/claude/) 或 [Grok](https://xairouter.com/grok/) 的安装指南。
-- 需要独立部署和运维支持？查看 XAI Router 的[企业服务](https://xairouter.com/contact/)。
+- XAI Router、YAI Router、XSI Router 和 XSI Control 提供同一套[企业服务](/contact/)。企业可独立部署 AI 网关，按团队和应用分配密钥与额度，按模型核算费用。
 
 ## 共同点
 

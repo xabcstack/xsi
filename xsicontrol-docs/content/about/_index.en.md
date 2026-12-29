@@ -42,7 +42,9 @@ These two formulas form the "digital immune system" of the XSI account model, ke
 
 XAI Router ([xairouter.com](https://xairouter.com/en/)) and YAI Router ([yairouter.com](https://yairouter.com/en/)) extend XSI with subscription-to-API conversion. They mainly serve Codex-focused plans, AI coding tool access and high-concurrency API routing for individuals and teams who want ready-to-use credit.
 
-XAI Router is offered under a commercial license. Business and commercial use require a license, and independent deployment is available for enterprises. See [Enterprise](/en/contact/).
+Business and commercial use of XAI Router requires a commercial license.
+
+XAI Router, YAI Router, XSI Router and XSI Control offer the same [enterprise service](/en/contact/). Each company gets a dedicated AI gateway to manage model access, issue keys and allocate budgets by team or application.
 
 [XAI Router](https://xairouter.com/en/) · [YAI Router](https://yairouter.com/en/)
 

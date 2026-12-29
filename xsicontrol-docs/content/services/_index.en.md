@@ -41,7 +41,7 @@ links = [{ label = "Deployment docs", url = "https://xsirouter.com/en/docs/deplo
 
 - Already have an app? Follow the [SDK guide](/en/docs/getting-started/sdk-integration/) to set your `base_url` and API key.
 - Using a coding tool? See the setup guides for [Codex](https://xairouter.com/en/codex/) and [Grok](https://xairouter.com/en/grok/).
-- Need help deploying and running a dedicated gateway? See XAI Router’s [enterprise services](https://xairouter.com/en/contact/).
+- XAI Router, YAI Router, XSI Router and XSI Control offer the same [enterprise service](/en/contact/). Get a dedicated AI gateway, issue keys to teams and applications, set budgets and track costs by model.
 
 ## What they share
 

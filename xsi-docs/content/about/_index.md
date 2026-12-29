@@ -42,7 +42,9 @@ XSI 采用 Apache License 2.0，允许免费商用、修改和分发。XSI 年�
 
 XAI Router（[xairouter.com](https://xairouter.com)）与 YAI Router（[yairouter.com](https://yairouter.com)）在 XSI 的基础上扩展了订阅转化 API 能力，主要承载 Codex 专营套餐、AI Coding 工具接入与高并发 API 路由，面向希望直接购买可用额度的个人与团队。
 
-XAI Router 提供商业授权。企业与商业使用需取得授权，并可为企业提供独立部署服务，详见[企业服务](/contact/)。
+企业与商业使用 XAI Router 需取得商业授权。
+
+XAI Router、YAI Router、XSI Router 和 XSI Control 提供同一套[企业服务](/contact/)。每家企业独享一套 AI 网关，按团队和应用分配密钥、模型权限和使用额度。
 
 [XAI Router](https://xairouter.com) · [YAI Router](https://yairouter.com)
 
