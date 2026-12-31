@@ -2333,6 +2333,9 @@ supports_websockets = false
 api_key_model_discovery = true
 image_generation = true
 goals = true
+
+[agents]
+max_concurrent_threads_per_session = 16
 EOF
 
 cat > ~/.codex/auth.json <<'EOF'
@@ -2385,7 +2388,10 @@ supports_websockets = false
 [features]
 api_key_model_discovery = true
 image_generation = true
-goals = true</code></pre>
+goals = true
+
+[agents]
+max_concurrent_threads_per_session = 16</code></pre>
               </div>
 
               <div class="wallet-guide-code-card">
